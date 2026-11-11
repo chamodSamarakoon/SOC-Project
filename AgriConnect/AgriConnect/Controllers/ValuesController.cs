@@ -12,7 +12,7 @@ namespace AgriConnect.Controllers
         // GET api/values
         public IEnumerable<string> Get()
         {
-            return new string[] { "value1", "value2","value3" };
+            return new string[] { "value1", "value2","value3", "value4" , "value5", "value5"};
         }
 
         // GET api/values/5
