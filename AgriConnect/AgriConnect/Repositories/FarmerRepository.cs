@@ -20,6 +20,12 @@ namespace AgriConnect.Repositories
 
         public string AddFarmer(FarmerDto farmers)
         {
+            bool farmerExists = _context.FarmerDetails.Any(f => f.FarmerID == farmers.FarmerID);
+
+            if (farmerExists)
+            {
+                return "FarmerID already exists.";
+            }
 
             var farmer = new Farmer
             {

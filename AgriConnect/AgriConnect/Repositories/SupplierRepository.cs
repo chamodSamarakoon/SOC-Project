@@ -19,6 +19,14 @@ namespace AgriConnect.Repositories
 
         public string AddSupplier(SupplierDto suppliers)
         {
+            bool supplierExists = _context.SupplierDetails.Any(s => s.SupplierID == suppliers.SupplierID);
+
+            if (supplierExists)
+            {
+                return "SupplierID already exists.";
+            }
+
+
             var supplier = new Supplier
             {
                 SupplierID = suppliers.SupplierID,
