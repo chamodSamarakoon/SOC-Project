@@ -1,0 +1,11 @@
+﻿namespace AgriConnect.Models
+{
+    public class Admin
+    {
+        public int AdminID { get; set; }
+        public string? AdminNIC { get; set; }
+        public string? AdminName { get; set; }
+        public string? Branch { get; set; }
+        public string? AdminPassword { get; set; }
+    }
+}
