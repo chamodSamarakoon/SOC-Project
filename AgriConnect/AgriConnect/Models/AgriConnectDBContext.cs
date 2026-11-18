@@ -15,7 +15,7 @@ namespace AgriConnect.Models
 
         public DbSet<Admin> AdminDetails { get; set; }
         //public DbSet<Orders> Orders { get; set; }
-        //public DbSet<SupplyRequest> SupplyRequest { get; set; }
+        public DbSet<SupplyReq> supplyRequest { get; set; }
         //publcic DbSet<Quotaions> Quotaions { get; set; }
 
     }

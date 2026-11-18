@@ -1,11 +1,12 @@
 ﻿using AgriConnect.Dto;
+using AgriConnect.Models;
 
 namespace AgriConnect.Repositories
 {
     public interface IAdminRepository
     {
-        List<AdminDto> GetAdminDetails();
-        String AddAdmin(AdminDto admins);
-        String UpdateAdmin(AdminUpdateDto admins);
+        List<Admin> GetAdminDetails();
+        string AddAdmin(AdminDto admins);
+        string UpdateAdmin(AdminUpdateDto admins);
     }
 }
