@@ -1,0 +1,6 @@
+@SupplyRequestAPI_HostAddress = http://localhost:5184
+
+GET {{SupplyRequestAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

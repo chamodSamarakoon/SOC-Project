@@ -1,5 +1,6 @@
-﻿using AgriConnect.Dto;
-using AgriConnect.Models;
+﻿using AgriConnect.Data.Models;
+using AgriConnect.Data;
+using AgriConnect.Dto;
 using Microsoft.AspNetCore.Identity;
 
 namespace AgriConnect.Repositories

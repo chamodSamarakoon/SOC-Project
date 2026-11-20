@@ -1,5 +1,10 @@
 <Solution>
+  <Project Path="AdminAPI/AdminAPI.csproj" Id="7e39124e-3dde-4478-974a-7e68915e326f" />
+  <Project Path="AgriConnect.Data/AgriConnect.Data.csproj" Id="8c77d063-9ec2-45d0-8a5f-940358436a6c" />
   <Project Path="AgriConnect.WebForms/AgriConnect.WebForms.csproj" Id="36eb2ece-0c4d-4188-bed7-7a5180575f08" />
-  <Project Path="D:/SOC-Repoc/AgriConnect/AgriConnect/AgriConnect.csproj" />
   <Project Path="FarmerAPI/FarmerAPI.csproj" Id="84f1138f-ae73-43c6-ab64-7c43ebe49698" />
+  <Project Path="OfficerAPI/OfficerAPI.csproj" Id="ea25d2dd-384b-4f12-8096-898548a59649" />
+  <Project Path="QuotationAPI/QuotationAPI.csproj" Id="e641b1da-ecae-404a-b497-ef23477d7a4b" />
+  <Project Path="SupplierAPI/SupplierAPI.csproj" Id="548f0134-c1b7-468e-a4bc-6ee4a28fea6c" />
+  <Project Path="SupplyRequestAPI/SupplyRequestAPI.csproj" Id="a451222a-febe-469f-8b63-432fd78ab55b" />
 </Solution>

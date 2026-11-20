@@ -1,5 +1,5 @@
 ﻿using AgriConnect.Dto;
-using AgriConnect.Models;
+using AgriConnect.Data.Models;
 
 namespace AgriConnect.Repositories
 {
