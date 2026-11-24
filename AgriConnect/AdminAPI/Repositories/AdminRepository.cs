@@ -29,7 +29,7 @@ namespace AgriConnect.Repositories
                 AdminID = admins.AdminID,
                 AdminNIC = admins.AdminNIC,
                 AdminName = admins.AdminName,
-                Branch = admins.Branch,
+                AdminPhoneNo = admins.AdminPhoneNo,
             };
             admin.AdminPassword = _passwordHasher.HashPassword(admin, admins.AdminPassword);
             _context.AdminDetails.Add(admin);
@@ -45,7 +45,7 @@ namespace AgriConnect.Repositories
             }
             admin.AdminName = admins.AdminName;
             admin.AdminNIC = admins.AdminNIC;
-            admin.Branch = admins.Branch;
+            admin.AdminPhoneNo = admins.AdminPhoneNo;
             admin.AdminPassword = _passwordHasher.HashPassword(admin, admins.AdminPassword);
             _context.SaveChanges();
             return "Admin updated successfully.";

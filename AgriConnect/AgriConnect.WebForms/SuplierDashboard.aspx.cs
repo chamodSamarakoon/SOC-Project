@@ -13,5 +13,10 @@ namespace AgriConnect.WebForms
         {
 
         }
+
+        protected void gvQuotations_SelectedIndexChanged(object sender, EventArgs e)
+        {
+
+        }
     }
 }

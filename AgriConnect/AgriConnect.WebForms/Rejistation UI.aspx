@@ -80,155 +80,154 @@
             <h2>Create Your Account</h2>
 
             <div class="form-group">
-    <label>Full Name</label>
-    <asp:TextBox ID="txtFullName" runat="server"
-        CssClass="form-control"
-        placeholder="Enter your full name">
-    </asp:TextBox>
-
-    <asp:RequiredFieldValidator
-    ID="rfvFullName"
-    runat="server"
-    ControlToValidate="txtFullName"
-    ErrorMessage="Please enter your full name"
-    ForeColor="Red"
-    Display="Dynamic">
-</asp:RequiredFieldValidator>
-</div>
-
-       <div class="form-group">
-                <label>Email Address</label>
-                <asp:TextBox ID="txtEmail" runat="server"
-                    TextMode="Email"
+                <label>Full Name</label>
+                <asp:TextBox ID="txtFullName" runat="server"
                     CssClass="form-control"
-                    placeholder="Enter your email address">
+                    placeholder="Enter your full name">
                 </asp:TextBox>
 
                 <asp:RequiredFieldValidator
-                    ID="rfvEmail"
+                    ID="rfvFullName"
                     runat="server"
-                    ControlToValidate="txtEmail"
-                    ErrorMessage="Please enter your email address"
+                    ControlToValidate="txtFullName"
+                    ErrorMessage="Please enter your full name"
+                    ForeColor="Red"
+                    Display="Dynamic">
+                </asp:RequiredFieldValidator>
+        </div>
+
+       <div class="form-group">
+                <label>NIC</label>
+                <asp:TextBox ID="txtNIC" runat="server"
+                    CssClass="form-control"
+                    placeholder="Enter your NIC">
+                </asp:TextBox>
+
+                <asp:RequiredFieldValidator
+                    ID="rfvNIC"
+                    runat="server"
+                    ControlToValidate="txtNIC"
+                    ErrorMessage="Please enter your NIC"
                     ForeColor="Red"
                     Display="Dynamic">
                 </asp:RequiredFieldValidator>
 
                 <asp:RegularExpressionValidator
-                    ID="revEmail"
+                    ID="revNIC"
                     runat="server"
-                    ControlToValidate="txtEmail"
-                    ValidationExpression="^[^@\s]+@[^@\s]+\.[^@\s]+$"
-                    ErrorMessage="Enter a valid email address"
+                    ControlToValidate="txtNIC"
+                    ValidationExpression="^[0-9]{9}[vVxX]$"
+                    ErrorMessage="Enter a valid NIC (e.g., 123456789V)"
                     ForeColor="Red"
                     Display="Dynamic">
                 </asp:RegularExpressionValidator>
             </div>
 
-<div class="form-group">
-    <label>Phone Number</label>
-    <asp:TextBox ID="txtPhone" runat="server"
-        CssClass="form-control"
-        placeholder="Enter your phone number">
-    </asp:TextBox>
+        <div class="form-group">
+            <label>Phone Number</label>
+            <asp:TextBox ID="txtPhone" runat="server"
+                CssClass="form-control"
+                placeholder="Enter your phone number">
+            </asp:TextBox>
 
-    <asp:RequiredFieldValidator
-    ID="rfvPhone"
-    runat="server"
-    ControlToValidate="txtPhone"
-    ErrorMessage="Please enter your phone number"
-    ForeColor="Red"
-    Display="Dynamic">
-</asp:RequiredFieldValidator>
+         <asp:RequiredFieldValidator
+            ID="rfvPhone"
+            runat="server"
+            ControlToValidate="txtPhone"
+            ErrorMessage="Please enter your phone number"
+            ForeColor="Red"
+            Display="Dynamic">
+        </asp:RequiredFieldValidator>
 
-<asp:RegularExpressionValidator
-    ID="revPhone"
-    runat="server"
-    ControlToValidate="txtPhone"
-    ValidationExpression="^[0-9]{10}$"
-    ErrorMessage="Enter a valid 10-digit phone number"
-    ForeColor="Red"
-    Display="Dynamic">
-</asp:RegularExpressionValidator>
-</div>
+        <asp:RegularExpressionValidator
+            ID="revPhone"
+            runat="server"
+            ControlToValidate="txtPhone"
+            ValidationExpression="^[0-9]{10}$"
+            ErrorMessage="Enter a valid 10-digit phone number"
+            ForeColor="Red"
+            Display="Dynamic">
+        </asp:RegularExpressionValidator>
+        </div>
 
-<div class="form-group">
-    <label>User Role</label>
-    <asp:DropDownList ID="ddlUserRole" runat="server"
-        CssClass="form-control">
-        <asp:ListItem Value="">Select Your Role</asp:ListItem>
-        <asp:ListItem>Farmer</asp:ListItem>
-        <asp:ListItem>Supplier</asp:ListItem>
-        <asp:ListItem>Officer</asp:ListItem>
-    </asp:DropDownList>
+        <div class="form-group">
+            <label>User Role</label>
+            <asp:DropDownList ID="ddlUserRole" runat="server"
+                CssClass="form-control">
+                <asp:ListItem Value="">Select Your Role</asp:ListItem>
+                <asp:ListItem>Farmer</asp:ListItem>
+                <asp:ListItem>Supplier</asp:ListItem>
+                <asp:ListItem>Officer</asp:ListItem>
+            </asp:DropDownList>
 
-    <asp:RequiredFieldValidator
-    ID="rfvUserRole"
-    runat="server"
-    ControlToValidate="ddlUserRole"
-    InitialValue=""
-    ErrorMessage="Please select your user role"
-    ForeColor="Red"
-    Display="Dynamic">
-</asp:RequiredFieldValidator>
+            <asp:RequiredFieldValidator
+            ID="rfvUserRole"
+            runat="server"
+            ControlToValidate="ddlUserRole"
+            InitialValue=""
+            ErrorMessage="Please select your user role"
+            ForeColor="Red"
+            Display="Dynamic">
+        </asp:RequiredFieldValidator>
 
-    <div class="form-group">
-    <label>Password</label>
-    <asp:TextBox ID="txtPassword" runat="server"
-        TextMode="Password"
-        CssClass="form-control"
-        placeholder="Enter your password">
-    </asp:TextBox>
+            <div class="form-group">
+            <label>Password</label>
+            <asp:TextBox ID="txtPassword" runat="server"
+                TextMode="Password"
+                CssClass="form-control"
+                placeholder="Enter your password">
+            </asp:TextBox>
 
-        <asp:RequiredFieldValidator
-    ID="rfvPassword"
-    runat="server"
-    ControlToValidate="txtPassword"
-    ErrorMessage="Please enter a password"
-    ForeColor="Red"
-    Display="Dynamic">
-</asp:RequiredFieldValidator>
-</div>
+            <asp:RequiredFieldValidator
+                ID="rfvPassword"
+                runat="server"
+                ControlToValidate="txtPassword"
+                ErrorMessage="Please enter a password"
+                ForeColor="Red"
+                Display="Dynamic">
+            </asp:RequiredFieldValidator>
+        </div>
 
-<div class="form-group">
-    <label>Confirm Password</label>
-    <asp:TextBox ID="txtConfirmPassword" runat="server"
-        TextMode="Password"
-        CssClass="form-control"
-        placeholder="Confirm your password">
-    </asp:TextBox>
+            <div class="form-group">
+                <label>Confirm Password</label>
+                <asp:TextBox ID="txtConfirmPassword" runat="server"
+                    TextMode="Password"
+                    CssClass="form-control"
+                    placeholder="Confirm your password">
+                </asp:TextBox>
 
-    <asp:RequiredFieldValidator
-    ID="rfvConfirmPassword"
-    runat="server"
-    ControlToValidate="txtConfirmPassword"
-    ErrorMessage="Please confirm your password"
-    ForeColor="Red"
-    Display="Dynamic">
-</asp:RequiredFieldValidator>
+                <asp:RequiredFieldValidator
+                ID="rfvConfirmPassword"
+                runat="server"
+                ControlToValidate="txtConfirmPassword"
+                ErrorMessage="Please confirm your password"
+                ForeColor="Red"
+                Display="Dynamic">
+            </asp:RequiredFieldValidator>
 
-<asp:CompareValidator
-    ID="cvPassword"
-    runat="server"
-    ControlToValidate="txtConfirmPassword"
-    ControlToCompare="txtPassword"
-    ErrorMessage="Passwords do not match"
-    ForeColor="Red"
-    Display="Dynamic">
-</asp:CompareValidator>
+            <asp:CompareValidator
+                ID="cvPassword"
+                runat="server"
+                ControlToValidate="txtConfirmPassword"
+                ControlToCompare="txtPassword"
+                ErrorMessage="Passwords do not match"
+                ForeColor="Red"
+                Display="Dynamic">
+            </asp:CompareValidator>
 
-    <asp:Button ID="btnRegister" runat="server"
-    Text="Register"
-    CssClass="register-btn" 
-    CausesValidation="true"
-    OnClick="btnRegister_Click" />
+                <asp:Button ID="btnRegister" runat="server"
+                Text="Register"
+                CssClass="register-btn" 
+                CausesValidation="true"
+                OnClick="btnRegister_Click" />
 
 
-    <p style="text-align:center; margin-top:20px;">
-    Already have an account?
-    <a href="Login.aspx">Login Here</a>
-</p>
-</div>
-</div>
+                <p style="text-align:center; margin-top:20px;">
+                    Already have an account?
+                    <a href="Login.aspx">Login Here</a>
+                </p>
+            </div>
+        </div>
         </div>
     </form>
 </body>

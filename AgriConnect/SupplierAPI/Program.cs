@@ -14,6 +14,7 @@ builder.Services.AddDbContext<AgriConnectDBContext>(options =>
 
 builder.Services.AddScoped<AgriConnectDBContext>();
 builder.Services.AddScoped<ISupplierRepository, SupplierRepository>();
+builder.Services.AddScoped<IQuotationRepository, QuotationRepository>();
 
 var app = builder.Build();
 

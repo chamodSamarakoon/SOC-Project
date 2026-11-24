@@ -11,6 +11,7 @@ builder.Services.AddDbContext<AgriConnectDBContext>(options =>
 builder.Services.AddControllers();
 
 builder.Services.AddScoped<IFarmerRepository, FarmerRepository>();
+builder.Services.AddScoped<ISupplyReqRepository, SupplyReqRepository>();
 
 var app = builder.Build();
 
