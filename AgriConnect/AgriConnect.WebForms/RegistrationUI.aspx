@@ -1,4 +1,4 @@
-﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="Rejistation UI.aspx.cs" Inherits="AgriConnect.WebForms.Rejistation_UI" %>
+﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="RegistrationUI.aspx.cs" Inherits="AgriConnect.WebForms.Rejistation_UI" %>
 
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml">

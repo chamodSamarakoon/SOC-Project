@@ -81,18 +81,18 @@
             <h2>Login to Your Account</h2>
 
             <div class="form-group">
-                <label>Email Address</label>
-                <asp:TextBox ID="txtLoginEmail" runat="server"
+                <label>NIC</label>
+                <asp:TextBox ID="txtLoginNIC" runat="server"
                     TextMode="Email"
                     CssClass="form-control"
-                    placeholder="Enter your email address">
+                    placeholder="Enter your NIC">
                 </asp:TextBox>
 
                 <asp:RequiredFieldValidator
-                    ID="rfvLoginEmail"
+                    ID="rfvLoginNIC"
                     runat="server"
-                    ControlToValidate="txtLoginEmail"
-                    ErrorMessage="Please enter your email address"
+                    ControlToValidate="txtLoginNIC"
+                    ErrorMessage="Please enter your NIC">
                     ForeColor="Red"
                     Display="Dynamic">
                 </asp:RequiredFieldValidator>
@@ -125,7 +125,7 @@
                 OnClick="btnLogin_Click" />
 
             <div style="margin-top: 15px; text-align: center;">
-                Don't have an account? <a href="Register.aspx">Register here</a>
+                Don't have an account? <a href="RegistrationUI.aspx">Register here</a>
             </div>
         </div>
     </form>

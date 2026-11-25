@@ -18,5 +18,10 @@ namespace AgriConnect.WebForms
         {
 
         }
+
+        protected void btnSubmitQuote_Click(object sender, EventArgs e)
+        {
+
+        }
     }
 }
