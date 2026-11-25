@@ -15,7 +15,7 @@ namespace AgriConnect.WebForms
                 return;
 
             // Register form eken ganna details 3 mathaka thiyagannawa
-            Session["SavedEmail"] = txtEmail.Text.Trim();
+            Session["SavedNIC"] = txtNIC.Text.Trim();
             Session["SavedPassword"] = txtPassword.Text;
             Session["SavedRole"] = ddlUserRole.SelectedValue;
 
