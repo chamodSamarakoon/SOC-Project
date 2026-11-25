@@ -18,12 +18,12 @@ namespace AgriConnect.WebForms
             if (!Page.IsValid)
                 return;
 
-            string email = txtLoginEmail.Text.Trim();
+            string nic = txtLoginNIC.Text.Trim();
             string password = txtLoginPassword.Text;
 
             // Kalin register unu details ekka check karanawa
-            if (Session["SavedEmail"] != null &&
-                email == Session["SavedEmail"].ToString() &&
+            if (Session["SavedNIC"] != null &&
+                nic == Session["SavedNIC"].ToString() &&
                 password == Session["SavedPassword"].ToString())
             {
                 string role = Session["SavedRole"].ToString();

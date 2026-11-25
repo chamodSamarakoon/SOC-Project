@@ -24,22 +24,22 @@ namespace AgriConnect.WebForms
         protected global::System.Web.UI.HtmlControls.HtmlForm form1;
 
         /// <summary>
-        /// txtLoginEmail control.
+        /// txtLoginNIC control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtLoginEmail;
+        protected global::System.Web.UI.WebControls.TextBox txtLoginNIC;
 
         /// <summary>
-        /// rfvLoginEmail control.
+        /// rfvLoginNIC control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvLoginEmail;
+        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvLoginNIC;
 
         /// <summary>
         /// txtLoginPassword control.
