@@ -76,8 +76,38 @@
 </head>
 <body>
     <form id="form1" runat="server">
-        <div >
+        <div class="register-container" style="max-width: 850px; margin: 30px auto; height: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h1>AgriConnect - Officer Dashboard</h1>
+                    <p>Welcome, <strong><asp:Label ID="lblOfficerEmail" runat="server"></asp:Label></strong></p>
+                </div>
+                <asp:Button ID="btnLogout" runat="server" Text="Logout" CssClass="register-btn"
+                    style="width: auto; padding: 8px 18px; background-color: #c0392b;"
+                    CausesValidation="false" OnClick="btnLogout_Click" />
+            </div>
+
+            <hr />
+
+            <h3>Farmer Supply Requests Overview</h3>
+            <asp:GridView ID="gvOfficerRequests" runat="server" AutoGenerateColumns="true"
+                CssClass="form-control" EmptyDataText="No supply requests to review.">
+            </asp:GridView>
+
+            <div style="margin-top: 12px;">
+                <asp:Button ID="btnApproveAllRequests" runat="server" Text="Approve Pending Requests"
+                    CssClass="register-btn" style="width: auto; padding: 8px 20px;"
+                    OnClick="btnApproveAllRequests_Click" />
+                <asp:Label ID="lblOfficerMessage" runat="server" ForeColor="Green" style="margin-left: 10px;"></asp:Label>
+            </div>
+
+            <hr style="margin: 25px 0;" />
+
+            <h3>Supplier Quotations Overview</h3>
+            <asp:GridView ID="gvOfficerQuotations" runat="server" AutoGenerateColumns="true"
+                CssClass="form-control" EmptyDataText="No quotations submitted yet.">
+            </asp:GridView>
         </div>
     </form>
-</body>
+</body> 
 </html>
