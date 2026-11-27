@@ -1,9 +1,9 @@
 ﻿using AgriConnect.Dto;
 using AgriConnect.Data.Models;
-using AgriConnect.Repositories;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using FarmerAPI.Repositories.Interface;
 
 namespace AgriConnect.Controllers
 {

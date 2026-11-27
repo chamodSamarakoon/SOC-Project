@@ -1,7 +1,7 @@
 ﻿using AgriConnect.Data.Models;
 using AgriConnect.Dto;
 
-namespace AgriConnect.Repositories
+namespace OfficerAPI.Repositories.Interface
 {
     public interface IOfficerRepository
     {

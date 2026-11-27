@@ -1,7 +1,7 @@
 ﻿using AgriConnect.Data.Models;
 using AgriConnect.Dto;
 
-namespace AgriConnect.Repositories
+namespace AdminAPI.Repositories.Interface
 {
     public interface IAdminRepository
     {

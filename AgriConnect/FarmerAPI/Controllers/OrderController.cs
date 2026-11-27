@@ -1,5 +1,5 @@
 ﻿using AgriConnect.Dto;
-using AgriConnect.Repositories;
+using FarmerAPI.Repositories.Interface;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 

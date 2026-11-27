@@ -1,5 +1,5 @@
-﻿using AgriConnect.Dto;
-using AgriConnect.Repositories;
+﻿using AdminAPI.Repositories.Interface;
+using AgriConnect.Dto;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AgriConnect.Controllers

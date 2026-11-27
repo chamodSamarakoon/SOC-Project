@@ -1,9 +1,10 @@
-﻿using AgriConnect.Data;
+﻿using AdminAPI.Repositories.Interface;
+using AgriConnect.Data;
 using AgriConnect.Data.Models;
 using AgriConnect.Dto;
 using Microsoft.AspNetCore.Identity;
 
-namespace AgriConnect.Repositories
+namespace AdminAPI.Repositories.Service
 {
     public class AdminRepository : IAdminRepository
     {

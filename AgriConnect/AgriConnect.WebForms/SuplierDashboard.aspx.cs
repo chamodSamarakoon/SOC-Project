@@ -12,7 +12,7 @@ namespace AgriConnect.WebForms
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-            if (Session["SavedEmail"] == null)
+            if (Session["SavedNIC"] == null)
             {
                 Response.Redirect("Login.aspx");
                 return;
@@ -20,7 +20,7 @@ namespace AgriConnect.WebForms
 
             if (!IsPostBack)
             {
-                lblSupplierEmail.Text = Session["SavedEmail"].ToString();
+                lblSupplierEmail.Text = Session["SavedNIC"].ToString();
                 BindGrids();
             }
         }
@@ -84,7 +84,7 @@ namespace AgriConnect.WebForms
             Response.Redirect("Login.aspx");
         }
 
-        protected void btnSubmitQuote_Click(object sender, EventArgs e)
+        protected void gvAllRequests_SelectedIndexChanged(object sender, EventArgs e)
         {
 
         }

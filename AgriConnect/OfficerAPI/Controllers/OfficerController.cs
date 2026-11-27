@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using AgriConnect.Repositories;
 using AgriConnect.Dto;
+using OfficerAPI.Repositories.Interface;
 
 namespace AgriConnect.Controllers
 {

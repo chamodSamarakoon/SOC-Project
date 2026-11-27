@@ -2,8 +2,9 @@
 using AgriConnect.Data;
 using AgriConnect.Dto;
 using Microsoft.AspNetCore.Identity;
+using FarmerAPI.Repositories.Interface;
 
-namespace AgriConnect.Repositories
+namespace FarmerAPI.Repositories.Services
 {
     public class FarmerRepository : IFarmerRepository
     {

@@ -1,7 +1,7 @@
 ﻿using AgriConnect.Dto;
 using AgriConnect.Data.Models;
 
-namespace AgriConnect.Repositories
+namespace SupplierAPI.Repositories.Interface
 {
     public interface IQuotationRepository
     {

@@ -12,7 +12,7 @@
         margin:0;
         padding:20px;
     }
-    .register-container{
+    .login-container{
         width:450px;
         margin:50px auto;
         padding:30px;
@@ -76,7 +76,7 @@
 </head>
 <body>
     <form id="form1" runat="server">
-        <div "register-container">
+        <div class="login-container">
             <h1>AgriConnect</h1>
             <h2>Login to Your Account</h2>
 
@@ -92,7 +92,7 @@
                     ID="rfvLoginNIC"
                     runat="server"
                     ControlToValidate="txtLoginNIC"
-                    ErrorMessage="Please enter your NIC">
+                    ErrorMessage="Please enter your NIC"
                     ForeColor="Red"
                     Display="Dynamic">
                 </asp:RequiredFieldValidator>

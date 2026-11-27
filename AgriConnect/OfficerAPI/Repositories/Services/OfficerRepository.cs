@@ -2,8 +2,9 @@
 using AgriConnect.Data;
 using AgriConnect.Dto;
 using Microsoft.AspNetCore.Identity;
+using OfficerAPI.Repositories.Interface;
 
-namespace AgriConnect.Repositories
+namespace OfficerAPI.Repositories.Services
 {
     public class OfficerRepository : IOfficerRepository
     {

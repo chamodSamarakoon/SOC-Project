@@ -2,8 +2,9 @@
 using AgriConnect.Data;
 using AgriConnect.Dto;
 using Microsoft.AspNetCore.Identity;
+using SupplierAPI.Repositories.Interface;
 
-namespace AgriConnect.Repositories
+namespace SupplierAPI.Repositories.Services
 {
     public class QuotationRepository : IQuotationRepository
     {

@@ -1,6 +1,7 @@
-using AgriConnect.Repositories;
 using AgriConnect.Data;
 using Microsoft.EntityFrameworkCore;
+using FarmerAPI.Repositories.Services;
+using FarmerAPI.Repositories.Interface;
 
 var builder = WebApplication.CreateBuilder(args);
 

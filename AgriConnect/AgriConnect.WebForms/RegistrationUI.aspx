@@ -37,13 +37,14 @@
         .form-gruop{
             margin-bottom:18px;
         }
-        .form-group label1 {
+        .form-group label {
               display: block;
               color: #174d32;
               font-weight: bold;
+              margin-bottom: 7px;
         }
 
-              margin-bottom: 7px;
+              
        .form-control {
               width: 100%;
               padding: 11px;

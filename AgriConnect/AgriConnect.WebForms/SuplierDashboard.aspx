@@ -123,7 +123,7 @@
 
             <h3>My Submitted Quotations</h3>
             <asp:GridView ID="gvQuotations" runat="server" AutoGenerateColumns="true"
-                CssClass="form-control" EmptyDataText="No quotations submitted yet." OnSelectedIndexChanged="gvQuotations_SelectedIndexChanged">
+                CssClass="form-control" EmptyDataText="No quotations submitted yet.">
             </asp:GridView> 
         </div>
     </form>

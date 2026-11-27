@@ -12,7 +12,7 @@ namespace AgriConnect.WebForms
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-            if (Session["SavedEmail"] == null)
+            if (Session["SavedNIC"] == null)
             {
                 Response.Redirect("Login.aspx");
                 return;
@@ -20,7 +20,7 @@ namespace AgriConnect.WebForms
 
             if (!IsPostBack)
             {
-                lblFarmerEmail.Text = Session["SavedEmail"].ToString();
+                lblFarmerEmail.Text = Session["SavedNIC"].ToString();
                 BindRequestsGrid();
             }
         }
