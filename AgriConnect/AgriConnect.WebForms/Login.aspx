@@ -83,7 +83,7 @@
             <div class="form-group">
                 <label>NIC</label>
                 <asp:TextBox ID="txtLoginNIC" runat="server"
-                    TextMode="Email"
+                    TextMode="SingleLine"
                     CssClass="form-control"
                     placeholder="Enter your NIC">
                 </asp:TextBox>

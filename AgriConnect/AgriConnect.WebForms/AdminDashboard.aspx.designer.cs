@@ -7,13 +7,11 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
-namespace AgriConnect.WebForms
-{
-
-
-    public partial class AdminDashboard
-    {
-
+namespace AgriConnect.WebForms {
+    
+    
+    public partial class AdminDashboard {
+        
         /// <summary>
         /// form1 control.
         /// </summary>
