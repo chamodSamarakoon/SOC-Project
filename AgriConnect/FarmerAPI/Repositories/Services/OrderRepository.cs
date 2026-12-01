@@ -24,7 +24,6 @@ namespace FarmerAPI.Repositories.Services
         {
             var Order = new Order
             {
-                OrderID = order.OrderID,
                 ItemName = order.ItemName,
                 Quantity = order.Quantity,
                 Price = order.Price,

@@ -24,7 +24,6 @@ namespace FarmerAPI.Repositories.Services
         {
             var SupplyRequest = new SupplyReq
             {
-                RequestID = supplyReq.RequestID,
                 ItemName = supplyReq.ItemName,
                 Quantity = supplyReq.Quantity,
                 Location = supplyReq.Location,

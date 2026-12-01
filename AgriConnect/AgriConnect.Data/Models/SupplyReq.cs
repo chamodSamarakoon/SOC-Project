@@ -1,7 +1,10 @@
-﻿namespace AgriConnect.Data.Models
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace AgriConnect.Data.Models
 {
     public class SupplyReq
     {
+        [Key]
         public int RequestID { get; set; }
         public string? ItemName { get; set; }
         public int? Quantity { get; set; }
