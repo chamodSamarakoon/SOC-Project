@@ -18,16 +18,16 @@ namespace AgriConnect.WebForms
 
         protected void Page_Load(object sender, EventArgs e)
         {
-            if (Session["SavedNIC"] == null)
-            {
-                Response.Redirect("Login.aspx");
-                return;
-            }
+            //if (Session["SavedNIC"] == null)
+            //{
+            //    Response.Redirect("Login.aspx");
+            //    return;
+            //}
 
-            if (!IsPostBack)
-            {
-                LoadOfficerDetails();
-            }
+            //if (!IsPostBack)
+            //{
+            //    LoadOfficerDetails();
+            //}
         }
 
         // GET - Load Officer Details

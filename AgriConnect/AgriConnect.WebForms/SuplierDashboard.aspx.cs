@@ -12,17 +12,17 @@ namespace AgriConnect.WebForms
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-            if (Session["SavedNIC"] == null)
-            {
-                Response.Redirect("Login.aspx");
-                return;
-            }
+            //if (Session["SavedNIC"] == null)
+            //{
+            //    Response.Redirect("Login.aspx");
+            //    return;
+            //}
 
-            if (!IsPostBack)
-            {
-                lblSupplierEmail.Text = Session["SavedNIC"].ToString();
-                BindGrids();
-            }
+            //if (!IsPostBack)
+            //{
+            //    lblSupplierEmail.Text = Session["SavedNIC"].ToString();
+            //    BindGrids();
+            //}
         }
 
         protected void btnSubmitQuote_Click(object sender, EventArgs e)

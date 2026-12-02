@@ -123,10 +123,11 @@
     <Content Include="Content\Site.css" />
     <Content Include="Default.aspx" />
     <Content Include="FarmerDashbord.aspx" />
+    <Content Include="FarmerProfile.aspx" />
     <Content Include="favicon.ico" />
     <Content Include="Global.asax" />
     <Content Include="Login.aspx" />
-    <Content Include="OfficerDashboard.aspx" />
+    <Content Include="OfficerDashborad.aspx" />
     <Content Include="RegistrationUI.aspx" />
     <Content Include="Scripts\bootstrap.bundle.js" />
     <Content Include="Scripts\bootstrap.bundle.min.js" />
@@ -228,6 +229,13 @@
     <Compile Include="FarmerDashbord.aspx.designer.cs">
       <DependentUpon>FarmerDashbord.aspx</DependentUpon>
     </Compile>
+    <Compile Include="FarmerProfile.aspx.cs">
+      <DependentUpon>FarmerProfile.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="FarmerProfile.aspx.designer.cs">
+      <DependentUpon>FarmerProfile.aspx</DependentUpon>
+    </Compile>
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
@@ -238,12 +246,12 @@
     <Compile Include="Login.aspx.designer.cs">
       <DependentUpon>Login.aspx</DependentUpon>
     </Compile>
-    <Compile Include="OfficerDashboard.aspx.cs">
-      <DependentUpon>OfficerDashboard.aspx</DependentUpon>
+    <Compile Include="OfficerDashborad.aspx.cs">
+      <DependentUpon>OfficerDashborad.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
-    <Compile Include="OfficerDashboard.aspx.designer.cs">
-      <DependentUpon>OfficerDashboard.aspx</DependentUpon>
+    <Compile Include="OfficerDashborad.aspx.designer.cs">
+      <DependentUpon>OfficerDashborad.aspx</DependentUpon>
     </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="RegistrationUI.aspx.cs">

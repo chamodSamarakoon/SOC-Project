@@ -98,6 +98,27 @@
                 </asp:RequiredFieldValidator>
             </div>
 
+               <div class="form-group">
+    <label>User Role</label>
+    <asp:DropDownList ID="ddlUserRole" runat="server"
+        CssClass="form-control">
+        <asp:ListItem Value="">Select Your Role</asp:ListItem>
+        <asp:ListItem>Farmer</asp:ListItem>
+        <asp:ListItem>Supplier</asp:ListItem>
+        <asp:ListItem>Officer</asp:ListItem>
+    </asp:DropDownList>
+
+    <asp:RequiredFieldValidator
+    ID="rfvUserRole"
+    runat="server"
+    ControlToValidate="ddlUserRole"
+    InitialValue=""
+    ErrorMessage="Please select your user role"
+    ForeColor="Red"
+    Display="Dynamic">
+</asp:RequiredFieldValidator>
+
+
             <div class="form-group">
                 <label>Password</label>
                 <asp:TextBox ID="txtLoginPassword" runat="server"

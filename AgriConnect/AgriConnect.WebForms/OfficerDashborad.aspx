@@ -1,10 +1,10 @@
-﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="OfficerDashboard.aspx.cs" Inherits="AgriConnect.WebForms.OfficerDashboard" %>
+﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="OfficerDashborad.aspx.cs" Inherits="AgriConnect.WebForms.OfficerDashboard" %>
 
 <!DOCTYPE html>
 
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head runat="server">
-    <title>AgriConnect OfficerDashboard</title>
+    <title>AgriConnect OfficerProfile</title>
        <style>
         body {
             background-color: #f4f1e8;
@@ -136,7 +136,7 @@
             <div class="header">
                 <div>
                     <h1>AgriConnect</h1>
-                    <h2>Officer Dashboard</h2>
+                    <h2>Officer Profile</h2>
                 </div>
 
                 <asp:Button ID="btnLogout" runat="server"
