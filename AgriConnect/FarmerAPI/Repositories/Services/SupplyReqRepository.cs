@@ -17,7 +17,7 @@ namespace FarmerAPI.Repositories.Services
 
         public List<SupplyReq> GetSupplyReqDetails()
         {
-            return _context.supplyRequest.ToList();
+            return _context.SupplyRequest.ToList();
         }
 
         public string AddSupplyReq(SupplyReqDto supplyReq)
@@ -32,14 +32,14 @@ namespace FarmerAPI.Repositories.Services
                 RequestStatus = supplyReq.RequestStatus
             };
 
-            _context.supplyRequest.Add(SupplyRequest);
+            _context.SupplyRequest.Add(SupplyRequest);
             _context.SaveChanges();
             return "Supply request added successfully.";
         }
 
         public string UpdateSupplyReq(SupplyReqUpdateDto supplyReq)
         {
-            var existingRequest = _context.supplyRequest.Find(supplyReq.RequestID);
+            var existingRequest = _context.SupplyRequest.Find(supplyReq.RequestID);
             if (existingRequest != null)
             {
                 existingRequest.RequestStatus = supplyReq.RequestStatus;

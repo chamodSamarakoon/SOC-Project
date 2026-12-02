@@ -84,7 +84,7 @@
                 <label>Full Name</label>
                 <asp:TextBox ID="txtFullName" runat="server"
                     CssClass="form-control"
-                    placeholder="Enter your full name">
+                    placeholder="Enter your full name" OnTextChanged="txtFullName_TextChanged">
                 </asp:TextBox>
 
                 <asp:RequiredFieldValidator
