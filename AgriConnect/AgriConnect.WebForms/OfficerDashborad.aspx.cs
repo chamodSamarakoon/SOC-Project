@@ -1,170 +1,219 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Data;
 using System.Linq;
+using System.Net.Http;
 using System.Text;
 using System.Web;
 using System.Web.Script.Serialization;
 using System.Web.UI;
-using System.Net.Http;
 using System.Web.UI.WebControls;
+
 namespace AgriConnect.WebForms
 {
     public partial class OfficerDashboard : System.Web.UI.Page
     {
-        // Change this to your actual Officer API URL
-        private const string API_BASE_URL =
-            "https://localhost:7001/api/Officer/";
+        private const string OFFICER_API =
+            "https://localhost:7227/api/Officer/";
+
+        private const string FARMER_API =
+            "https://localhost:7184/api/Farmer/";
+
+        private static readonly HttpClient client =
+            new HttpClient();
 
         protected void Page_Load(object sender, EventArgs e)
         {
-            //if (Session["SavedNIC"] == null)
-            //{
-            //    Response.Redirect("Login.aspx");
-            //    return;
-            //}
-
-            //if (!IsPostBack)
-            //{
-            //    LoadOfficerDetails();
-            //}
+            if (!IsPostBack)
+            {
+                LoadOfficerDetails();
+                LoadFarmers();
+            }
         }
 
-        // GET - Load Officer Details
+        // Load Officer Details
         private void LoadOfficerDetails()
         {
             try
             {
-                using (HttpClient client = new HttpClient())
+                string url =
+                    OFFICER_API + "GetOfficerDetails";
+
+                HttpResponseMessage response =
+                    client.GetAsync(url).Result;
+
+                if (response.IsSuccessStatusCode)
                 {
-                    string url = API_BASE_URL + "GetOfficerDetails";
+                    string json =
+                        response.Content.ReadAsStringAsync().Result;
 
-                    HttpResponseMessage response =
-                        client.GetAsync(url).Result;
+                    JavaScriptSerializer serializer =
+                        new JavaScriptSerializer();
 
-                    if (response.IsSuccessStatusCode)
+                    List<OfficerData> officers =
+                        serializer.Deserialize<List<OfficerData>>(json);
+
+                    OfficerData officer = officers.FirstOrDefault(
+                        x => x.OfficerNIC ==
+                        Session["SavedNIC"].ToString());
+
+                    if (officer != null)
                     {
-                        string json =
-                            response.Content.ReadAsStringAsync().Result;
+                        lblOfficerID.Text =
+                            officer.OfficerID.ToString();
 
-                        JavaScriptSerializer serializer =
-                            new JavaScriptSerializer();
+                        lblOfficerName.Text =
+                            Server.HtmlEncode(officer.OfficerName);
 
-                        List<OfficerData> officers =
-                            serializer.Deserialize<List<OfficerData>>(json);
-
-                        OfficerData officer = officers.Find(
-                            x => x.OfficerNIC ==
-                            Session["SavedNIC"].ToString()
-                        );
-
-                        if (officer != null)
-                        {
-                            lblOfficerID.Text =
-                                officer.OfficerID.ToString();
-
-                            txtOfficerName.Text =
-                                officer.OfficerName;
-
-                            txtOfficerNIC.Text =
-                                officer.OfficerNIC;
-
-                            txtOfficerPhone.Text =
-                                officer.OfficerPhoneNo;
-                        }
-                        else
-                        {
-                            lblOfficerMessage.Text =
-                                "Officer details not found.";
-                        }
+                        lblOfficerRole.Text = "Officer";
                     }
                     else
                     {
                         lblOfficerMessage.Text =
-                            "Unable to load Officer details.";
+                            "Officer details not found.";
                     }
                 }
+                else
+                {
+                    lblOfficerMessage.Text =
+                        "Unable to load Officer details.";
+                }
             }
-            catch (Exception)
+            catch
             {
                 lblOfficerMessage.Text =
-                    "API connection failed. Please check API URL.";
+                    "Officer API connection failed.";
             }
         }
 
-        // PUT - Update Officer Details
-        protected void btnUpdateOfficer_Click(object sender, EventArgs e)
+        // Load All Farmers
+        private void LoadFarmers()
         {
             try
             {
-                OfficerUpdateData officer =
-                    new OfficerUpdateData();
+                string url =
+                    FARMER_API + "GetFarmerDetails";
 
-                officer.OfficerID =
-                    Convert.ToInt32(lblOfficerID.Text);
+                HttpResponseMessage response =
+                    client.GetAsync(url).Result;
 
-                officer.OfficerNIC =
-                    txtOfficerNIC.Text.Trim();
+                if (response.IsSuccessStatusCode)
+                {
+                    string json =
+                        response.Content.ReadAsStringAsync().Result;
 
-                officer.OfficerName =
-                    txtOfficerName.Text.Trim();
+                    JavaScriptSerializer serializer =
+                        new JavaScriptSerializer();
 
-                officer.OfficerPhoneNo =
-                    txtOfficerPhone.Text.Trim();
+                    List<FarmerData> farmers =
+                        serializer.Deserialize<List<FarmerData>>(json);
 
-                officer.OfficerPassword =
-                    string.IsNullOrWhiteSpace(txtOfficerPassword.Text)
-                    ? null
-                    : txtOfficerPassword.Text;
+                    gvFarmers.DataSource = farmers;
+                    gvFarmers.DataBind();
+                }
+                else
+                {
+                    lblFarmerMessage.Text =
+                        "Unable to load Farmer details.";
+                }
+            }
+            catch
+            {
+                lblFarmerMessage.Text =
+                    "Farmer API connection failed.";
+            }
+        }
+
+        // Edit Farmer
+        protected void gvFarmers_RowEditing(
+            object sender, GridViewEditEventArgs e)
+        {
+            gvFarmers.EditIndex = e.NewEditIndex;
+            LoadFarmers();
+        }
+
+        // Cancel Edit
+        protected void gvFarmers_RowCancelingEdit(
+            object sender, GridViewCancelEditEventArgs e)
+        {
+            gvFarmers.EditIndex = -1;
+            LoadFarmers();
+        }
+
+        // Update Farmer
+        protected void gvFarmers_RowUpdating(
+            object sender, GridViewUpdateEventArgs e)
+        {
+            try
+            {
+                int farmerID = Convert.ToInt32(
+                    gvFarmers.DataKeys[e.RowIndex].Value);
+
+                GridViewRow row =
+                    gvFarmers.Rows[e.RowIndex];
+
+                string nic = HttpUtility.HtmlDecode(
+                    row.Cells[1].Text);
+
+                string farmerName =
+                    ((TextBox)row.Cells[2].Controls[0]).Text.Trim();
+
+                string phone =
+                    ((TextBox)row.Cells[3].Controls[0]).Text.Trim();
+
+                FarmerUpdateData farmer =
+                    new FarmerUpdateData();
+
+                farmer.FarmerID = farmerID;
+                farmer.FarmerNIC = nic;
+                farmer.Farmername = farmerName;
+                farmer.FarmerPhoneNo = phone;
+                farmer.FarmerPassword = null;
 
                 JavaScriptSerializer serializer =
                     new JavaScriptSerializer();
 
-                string json = serializer.Serialize(officer);
+                string json =
+                    serializer.Serialize(farmer);
 
-                using (HttpClient client = new HttpClient())
-                {
-                    StringContent content = new StringContent(
+                StringContent content =
+                    new StringContent(
                         json,
                         Encoding.UTF8,
-                        "application/json"
-                    );
+                        "application/json");
 
-                    HttpResponseMessage response =
-                        client.PutAsync(
-                            API_BASE_URL + "UpdateOfficer",
-                            content
-                        ).Result;
+                HttpResponseMessage response =
+                    client.PutAsync(
+                        FARMER_API + "UpdateFarmer",
+                        content).Result;
 
-                    if (response.IsSuccessStatusCode)
-                    {
-                        Session["SavedNIC"] = officer.OfficerNIC;
+                if (response.IsSuccessStatusCode)
+                {
+                    gvFarmers.EditIndex = -1;
 
-                        txtOfficerPassword.Text = "";
+                    lblFarmerMessage.ForeColor =
+                        System.Drawing.Color.Green;
 
-                        lblOfficerMessage.Text =
-                            "Officer details updated successfully!";
+                    lblFarmerMessage.Text =
+                        "Farmer details updated successfully!";
 
-                        lblOfficerMessage.ForeColor =
-                            System.Drawing.Color.Green;
-                    }
-                    else
-                    {
-                        lblOfficerMessage.Text =
-                            "Officer update failed.";
+                    LoadFarmers();
+                }
+                else
+                {
+                    lblFarmerMessage.ForeColor =
+                        System.Drawing.Color.Red;
 
-                        lblOfficerMessage.ForeColor =
-                            System.Drawing.Color.Red;
-                    }
+                    lblFarmerMessage.Text =
+                        "Farmer update failed.";
                 }
             }
-            catch (Exception)
+            catch
             {
-                lblOfficerMessage.Text =
-                    "Please check Officer details and API connection.";
-
-                lblOfficerMessage.ForeColor =
+                lblFarmerMessage.ForeColor =
                     System.Drawing.Color.Red;
+
+                lblFarmerMessage.Text =
+                    "Please check Farmer details and API connection.";
             }
         }
 
@@ -177,30 +226,32 @@ namespace AgriConnect.WebForms
             Response.Redirect("Login.aspx");
         }
 
-        // Officer Details Class
+        // Officer Data
         public class OfficerData
         {
             public int OfficerID { get; set; }
-
             public string OfficerNIC { get; set; }
-
             public string OfficerName { get; set; }
-
             public string OfficerPhoneNo { get; set; }
         }
 
-        // Officer Update Class
-        public class OfficerUpdateData
+        // Farmer Data
+        public class FarmerData
         {
-            public int OfficerID { get; set; }
+            public int FarmerID { get; set; }
+            public string FarmerNIC { get; set; }
+            public string Farmername { get; set; }
+            public string FarmerPhoneNo { get; set; }
+        }
 
-            public string OfficerNIC { get; set; }
-
-            public string OfficerName { get; set; }
-
-            public string OfficerPhoneNo { get; set; }
-
-            public string OfficerPassword { get; set; }
+        // Farmer Update Data
+        public class FarmerUpdateData
+        {
+            public int FarmerID { get; set; }
+            public string FarmerNIC { get; set; }
+            public string Farmername { get; set; }
+            public string FarmerPhoneNo { get; set; }
+            public string FarmerPassword { get; set; }
         }
     }
 }

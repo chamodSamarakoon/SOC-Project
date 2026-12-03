@@ -1,4 +1,4 @@
-﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="RegistrationUI.aspx.cs" Inherits="AgriConnect.WebForms.Rejistation_UI" %>
+﻿<%@ Page Language="C#" Async="true" AutoEventWireup="true" CodeBehind="RegistrationUI.aspx.cs" Inherits="AgriConnect.WebForms.Rejistation_UI" %>
 
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -15,7 +15,8 @@
 
         .register-container {
             width: 450px;
-            margin: 50px auto;
+            max-width: 90%;
+            margin: 40px auto;
             padding: 30px;
             background-color: white;
             border-radius: 12px;
@@ -27,7 +28,6 @@
             color: #174d32;
             text-align: center;
             font-size: 32px;
-            font-weight: bold;
             margin-bottom: 10px;
         }
 
@@ -36,10 +36,11 @@
             text-align: center;
             font-size: 20px;
             margin-top: 5px;
+            margin-bottom: 25px;
         }
 
         .form-group {
-            margin-bottom: 18px;
+            margin-bottom: 17px;
         }
 
         .form-group label {
@@ -82,9 +83,26 @@
 
         .error-message {
             color: red;
-            font-size: 13px;
+            font-size: 12px;
         }
 
+        .message {
+            display: block;
+            margin-top: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .login-link a {
+            color: #174d32;
+            font-weight: bold;
+            text-decoration: none;
+        }
     </style>
 </head>
 
@@ -99,80 +117,96 @@
 
         <!-- ID -->
         <div class="form-group">
-
             <label>ID</label>
 
             <asp:TextBox ID="txtID" runat="server"
                 CssClass="form-control"
-                placeholder="Enter your ID">
-            </asp:TextBox>
+                TextMode="Number"
+                placeholder="Enter your ID" />
 
-            <asp:RequiredFieldValidator
-                ID="rfvID"
-                runat="server"
+            <asp:RequiredFieldValidator ID="rfvID" runat="server"
                 ControlToValidate="txtID"
                 ErrorMessage="Please enter your ID"
-                ForeColor="Red"
-                Display="Dynamic">
-            </asp:RequiredFieldValidator>
+                CssClass="error-message"
+                Display="Dynamic"
+                ValidationGroup="RegisterGroup" />
 
+            <asp:RegularExpressionValidator ID="revID" runat="server"
+                ControlToValidate="txtID"
+                ValidationExpression="^[1-9][0-9]*$"
+                ErrorMessage="Enter a valid ID"
+                CssClass="error-message"
+                Display="Dynamic"
+                ValidationGroup="RegisterGroup" />
         </div>
 
         <!-- NIC -->
         <div class="form-group">
-
             <label>NIC</label>
 
             <asp:TextBox ID="txtNIC" runat="server"
                 CssClass="form-control"
-                placeholder="Enter your NIC">
-            </asp:TextBox>
+                placeholder="Enter your NIC" />
 
-            <asp:RequiredFieldValidator
-                ID="rfvNIC"
-                runat="server"
+            <asp:RequiredFieldValidator ID="rfvNIC" runat="server"
                 ControlToValidate="txtNIC"
                 ErrorMessage="Please enter your NIC"
-                ForeColor="Red"
-                Display="Dynamic">
-            </asp:RequiredFieldValidator>
+                CssClass="error-message"
+                Display="Dynamic"
+                ValidationGroup="RegisterGroup" />
 
-            <asp:RegularExpressionValidator
-                ID="revNIC"
-                runat="server"
+            <asp:RegularExpressionValidator ID="revNIC" runat="server"
                 ControlToValidate="txtNIC"
                 ValidationExpression="^([0-9]{9}[vVxX]|[0-9]{12})$"
                 ErrorMessage="Enter a valid NIC"
-                ForeColor="Red"
-                Display="Dynamic">
-            </asp:RegularExpressionValidator>
-
+                CssClass="error-message"
+                Display="Dynamic"
+                ValidationGroup="RegisterGroup" />
         </div>
 
         <!-- Name -->
         <div class="form-group">
-
             <label>Name</label>
 
             <asp:TextBox ID="txtFullName" runat="server"
                 CssClass="form-control"
-                placeholder="Enter your name">
-            </asp:TextBox>
+                placeholder="Enter your name" />
 
-            <asp:RequiredFieldValidator
-                ID="rfvFullName"
-                runat="server"
+            <asp:RequiredFieldValidator ID="rfvFullName" runat="server"
                 ControlToValidate="txtFullName"
                 ErrorMessage="Please enter your name"
-                ForeColor="Red"
-                Display="Dynamic">
-            </asp:RequiredFieldValidator>
-
+                CssClass="error-message"
+                Display="Dynamic"
+                ValidationGroup="RegisterGroup" />
         </div>
 
-        <!-- User Role -->
+        <!-- Phone Number -->
         <div class="form-group">
+            <label>Phone Number</label>
 
+            <asp:TextBox ID="txtPhoneNo" runat="server"
+                CssClass="form-control"
+                TextMode="Phone"
+                placeholder="Enter your phone number" />
+
+            <asp:RequiredFieldValidator ID="rfvPhoneNo" runat="server"
+                ControlToValidate="txtPhoneNo"
+                ErrorMessage="Please enter your phone number"
+                CssClass="error-message"
+                Display="Dynamic"
+                ValidationGroup="RegisterGroup" />
+
+            <asp:RegularExpressionValidator ID="revPhoneNo" runat="server"
+                ControlToValidate="txtPhoneNo"
+                ValidationExpression="^0[0-9]{9}$"
+                ErrorMessage="Enter a valid 10-digit phone number"
+                CssClass="error-message"
+                Display="Dynamic"
+                ValidationGroup="RegisterGroup" />
+        </div>
+
+        <!-- Role -->
+        <div class="form-group">
             <label>User Role</label>
 
             <asp:DropDownList ID="ddlUserRole" runat="server"
@@ -182,73 +216,59 @@
                 <asp:ListItem Value="Farmer">Farmer</asp:ListItem>
                 <asp:ListItem Value="Supplier">Supplier</asp:ListItem>
                 <asp:ListItem Value="Officer">Officer</asp:ListItem>
+                <asp:ListItem Value="Admin">Admin</asp:ListItem>
 
             </asp:DropDownList>
 
-            <asp:RequiredFieldValidator
-                ID="rfvUserRole"
-                runat="server"
+            <asp:RequiredFieldValidator ID="rfvUserRole" runat="server"
                 ControlToValidate="ddlUserRole"
                 InitialValue=""
-                ErrorMessage="Please select your user role"
-                ForeColor="Red"
-                Display="Dynamic">
-            </asp:RequiredFieldValidator>
-
+                ErrorMessage="Please select your role"
+                CssClass="error-message"
+                Display="Dynamic"
+                ValidationGroup="RegisterGroup" />
         </div>
 
         <!-- Password -->
         <div class="form-group">
-
             <label>Password</label>
 
             <asp:TextBox ID="txtPassword" runat="server"
                 TextMode="Password"
                 CssClass="form-control"
-                placeholder="Enter your password">
-            </asp:TextBox>
+                placeholder="Enter your password" />
 
-            <asp:RequiredFieldValidator
-                ID="rfvPassword"
-                runat="server"
+            <asp:RequiredFieldValidator ID="rfvPassword" runat="server"
                 ControlToValidate="txtPassword"
                 ErrorMessage="Please enter a password"
-                ForeColor="Red"
-                Display="Dynamic">
-            </asp:RequiredFieldValidator>
-
+                CssClass="error-message"
+                Display="Dynamic"
+                ValidationGroup="RegisterGroup" />
         </div>
 
         <!-- Confirm Password -->
         <div class="form-group">
-
             <label>Confirm Password</label>
 
             <asp:TextBox ID="txtConfirmPassword" runat="server"
                 TextMode="Password"
                 CssClass="form-control"
-                placeholder="Confirm your password">
-            </asp:TextBox>
+                placeholder="Confirm your password" />
 
-            <asp:RequiredFieldValidator
-                ID="rfvConfirmPassword"
-                runat="server"
+            <asp:RequiredFieldValidator ID="rfvConfirmPassword" runat="server"
                 ControlToValidate="txtConfirmPassword"
                 ErrorMessage="Please confirm your password"
-                ForeColor="Red"
-                Display="Dynamic">
-            </asp:RequiredFieldValidator>
+                CssClass="error-message"
+                Display="Dynamic"
+                ValidationGroup="RegisterGroup" />
 
-            <asp:CompareValidator
-                ID="cvPassword"
-                runat="server"
+            <asp:CompareValidator ID="cvPassword" runat="server"
                 ControlToValidate="txtConfirmPassword"
                 ControlToCompare="txtPassword"
                 ErrorMessage="Passwords do not match"
-                ForeColor="Red"
-                Display="Dynamic">
-            </asp:CompareValidator>
-
+                CssClass="error-message"
+                Display="Dynamic"
+                ValidationGroup="RegisterGroup" />
         </div>
 
         <!-- Register Button -->
@@ -256,14 +276,16 @@
             Text="Register"
             CssClass="register-btn"
             CausesValidation="true"
+            ValidationGroup="RegisterGroup"
             OnClick="btnRegister_Click" />
 
-        <p style="text-align:center; margin-top:20px;">
+        <asp:Label ID="lblMessage" runat="server"
+            CssClass="message" />
 
+        <div class="login-link">
             Already have an account?
             <a href="Login.aspx">Login Here</a>
-
-        </p>
+        </div>
 
     </div>
 

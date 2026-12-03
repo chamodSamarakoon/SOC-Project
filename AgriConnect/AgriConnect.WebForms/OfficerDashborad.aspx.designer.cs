@@ -42,49 +42,22 @@ namespace AgriConnect.WebForms
         protected global::System.Web.UI.WebControls.Label lblOfficerID;
 
         /// <summary>
-        /// txtOfficerName control.
+        /// lblOfficerName control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtOfficerName;
+        protected global::System.Web.UI.WebControls.Label lblOfficerName;
 
         /// <summary>
-        /// txtOfficerNIC control.
+        /// lblOfficerRole control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtOfficerNIC;
-
-        /// <summary>
-        /// txtOfficerPhone control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtOfficerPhone;
-
-        /// <summary>
-        /// txtOfficerPassword control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtOfficerPassword;
-
-        /// <summary>
-        /// btnUpdateOfficer control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Button btnUpdateOfficer;
+        protected global::System.Web.UI.WebControls.Label lblOfficerRole;
 
         /// <summary>
         /// lblOfficerMessage control.
@@ -94,5 +67,23 @@ namespace AgriConnect.WebForms
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Label lblOfficerMessage;
+
+        /// <summary>
+        /// gvFarmers control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.GridView gvFarmers;
+
+        /// <summary>
+        /// lblFarmerMessage control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblFarmerMessage;
     }
 }

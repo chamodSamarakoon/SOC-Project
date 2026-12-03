@@ -1,93 +1,166 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Net.Http;
 using System.Text;
-using System.Web;
+using System.Threading.Tasks;
 using System.Web.UI;
-using System.Web.UI.WebControls;
 using Newtonsoft.Json;
 
 namespace AgriConnect.WebForms
 {
     public partial class Rejistation_UI : System.Web.UI.Page
     {
+        private static readonly HttpClient httpClient = new HttpClient();
+
         protected void btnRegister_Click(object sender, EventArgs e)
         {
+            Page.Validate("RegisterGroup");
+
             if (!Page.IsValid)
                 return;
 
-            string selectedRole = ddlUserRole.SelectedValue; // Match your DropDownList
-            string apiUrl = "";
+            RegisterAsyncTask(new PageAsyncTask(RegisterUserAsync));
+        }
 
-            // 1. Select the API endpoint based on the chosen role
-            switch (selectedRole)
+        private async Task RegisterUserAsync()
+        {
+            int userID;
+
+            if (!int.TryParse(txtID.Text.Trim(), out userID) || userID <= 0)
+            {
+                lblMessage.Text = "Please enter a valid ID.";
+                return;
+            }
+
+            string role = ddlUserRole.SelectedValue;
+            string name = txtFullName.Text.Trim();
+            string nic = txtNIC.Text.Trim();
+            string phone = txtPhoneNo.Text.Trim();
+            string password = txtPassword.Text;
+
+            string apiUrl = "";
+            object registrationData = null;
+
+            switch (role)
             {
                 case "Farmer":
-                    apiUrl = "https://localhost:7001/api/Farmer/AddFarmer"; 
+
+                    apiUrl = "https://localhost:7184/api/Farmer/AddFarmer";
+
+                    registrationData = new
+                    {
+                        FarmerID = userID,
+                        FarmerNIC = nic,
+                        Farmername = name,
+                        FarmerPhoneNo = phone,
+                        FarmerPassword = password
+                    };
+
                     break;
+
                 case "Officer":
-                    apiUrl = "https://localhost:7002/api/Officer/AddOfficer"; 
+
+                    apiUrl = "https://localhost:7002/api/Officer/AddOfficer";
+
+                    registrationData = new
+                    {
+                        OfficerID = userID,
+                        OfficerNIC = nic,
+                        OfficerName = name,
+                        OfficerPhoneNo = phone,
+                        OfficerPassword = password
+                    };
+
                     break;
+
                 case "Supplier":
-                    apiUrl = "https://localhost:7003/api/Supplier/AddSupplier"; 
+
+                    apiUrl = "https://localhost:7003/api/Supplier/AddSupplier";
+
+                    registrationData = new
+                    {
+                        SupplierID = userID,
+                        SupplierName = name,
+                        SupplierNIC = nic,
+                        SupplierPhoneNo = phone,
+                        Category = (string)null,
+                        SupplierPassword = password
+                    };
+
                     break;
-                case "Administrator":
-                    apiUrl = "https://localhost:7004/api/Admin/AddAdmin"; 
+
+                case "Admin":
+
+                    apiUrl = "https://localhost:7004/api/Admin/AddAdmin";
+
+                    registrationData = new
+                    {
+                        AdminID = userID,
+                        AdminNIC = nic,
+                        AdminName = name,
+                        AdminPhoneNo = phone,
+                        AdminPassword = password
+                    };
+
                     break;
+
                 default:
+
+                    lblMessage.Text = "Please select a valid role.";
                     return;
             }
 
-            // 2. Create the payload
-            var registrationData = new
+            try
             {
-                FullName = txtFullName.Text.Trim(),
-                NIC = txtNIC.Text.Trim(),
-                PhoneNo = txtPhoneNumber.Text.Trim(),
-                Password = txtPassword.Text
-            };
+                string jsonPayload =
+                    JsonConvert.SerializeObject(registrationData);
 
-            string jsonPayload = JsonConvert.SerializeObject(registrationData);
-            var content = new StringContent(jsonPayload, Encoding.UTF8, "application/json");
-
-            // 3. Send the POST request to the selected API
-            using (HttpClient client = new HttpClient())
-            {
-                try
+                using (var content = new StringContent(
+                    jsonPayload, Encoding.UTF8, "application/json"))
                 {
-                    HttpResponseMessage response = await client.PostAsync(apiUrl, content);
+                    using (HttpResponseMessage response =
+                        await httpClient.PostAsync(apiUrl, content))
+                    {
+                        string responseText =
+                            await response.Content.ReadAsStringAsync();
 
-                    if (response.IsSuccessStatusCode)
-                    {
-                        // Redirect to Login.aspx or show success alert
-                        Response.Redirect("Login.aspx");
+                        string apiMessage = responseText;
+
+                        try
+                        {
+                            apiMessage =
+                                JsonConvert.DeserializeObject<string>(responseText);
+                        }
+                        catch
+                        {
+                            // Keep original response text.
+                        }
+
+                        if (response.IsSuccessStatusCode &&
+                            apiMessage.IndexOf(
+                                "successfully",
+                                StringComparison.OrdinalIgnoreCase) >= 0)
+                        {
+                            Session["SavedID"] = userID;
+                            Session["SavedNIC"] = nic;
+                            Session["SavedRole"] = role;
+
+                            Response.Redirect("Login.aspx", false);
+                            Context.ApplicationInstance.CompleteRequest();
+                        }
+                        else
+                        {
+                            lblMessage.Text =
+                                Server.HtmlEncode(apiMessage);
+                        }
                     }
-                    else
-                    {
-                        string errorMsg = await response.Content.ReadAsStringAsync();
-                        // Display errorMsg on a Label
-                    }
-                }
-                catch (Exception ex)
-                {
-                    
                 }
             }
-
-
-            // Keeping the user input in session variables to pre-fill the login form
-            Session["SavedNIC"] = txtNIC.Text.Trim();
-            Session["SavedPassword"] = txtPassword.Text;
-            Session["SavedRole"] = ddlUserRole.SelectedValue;
-
-            // redirect to Login.aspx after successful registration
-            Response.Redirect("Login.aspx");
-        }
-
-        protected void txtFullName_TextChanged(object sender, EventArgs e)
-        {
-
+            catch (Exception ex)
+            {
+                lblMessage.Text =
+                    "Registration Error: " +
+                    Server.HtmlEncode(ex.Message);
+            }
         }
     }
 }

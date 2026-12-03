@@ -1,11 +1,11 @@
 ﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="OfficerDashborad.aspx.cs" Inherits="AgriConnect.WebForms.OfficerDashboard" %>
 
 <!DOCTYPE html>
-
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head runat="server">
-    <title>AgriConnect OfficerProfile</title>
-       <style>
+    <title>AgriConnect Officer Dashboard</title>
+
+    <style>
         body {
             background-color: #f4f1e8;
             font-family: Arial;
@@ -14,8 +14,8 @@
         }
 
         .dashboard-container {
-            max-width: 850px;
-            margin: 40px auto;
+            max-width: 1000px;
+            margin: 35px auto;
             padding: 30px;
             background-color: white;
             border-radius: 12px;
@@ -76,19 +76,13 @@
             box-sizing: border-box;
         }
 
-        .form-control:focus {
-            border-color: #66856d;
-            outline: none;
-            box-shadow: 0 0 5px rgba(23,77,50,0.2);
-        }
-
         .register-btn {
-            padding: 12px 22px;
+            padding: 11px 20px;
             background-color: #174d32;
             color: white;
             border: none;
             border-radius: 6px;
-            font-size: 15px;
+            font-size: 14px;
             font-weight: bold;
             cursor: pointer;
         }
@@ -112,6 +106,42 @@
             font-weight: bold;
         }
 
+        .table-wrapper {
+            overflow-x: auto;
+            margin-top: 15px;
+        }
+
+        .farmer-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        .farmer-table th {
+            background-color: #174d32;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+
+        .farmer-table td {
+            padding: 12px;
+            border: 1px solid #d6e7d5;
+        }
+
+        .farmer-table tr:nth-child(even) {
+            background-color: #f0f7ef;
+        }
+
+        .farmer-table input {
+            max-width: 150px;
+            padding: 7px;
+        }
+
+        .section-box {
+            margin-top: 25px;
+        }
+
         @media(max-width:600px) {
             .dashboard-container {
                 padding: 18px;
@@ -129,72 +159,110 @@
 </head>
 
 <body>
-    <form id="form1" runat="server">
+<form id="form1" runat="server">
 
-        <div class="dashboard-container">
+    <div class="dashboard-container">
 
-            <div class="header">
-                <div>
-                    <h1>AgriConnect</h1>
-                    <h2>Officer Profile</h2>
-                </div>
-
-                <asp:Button ID="btnLogout" runat="server"
-                    Text="Logout"
-                    CssClass="logout-btn"
-                    CausesValidation="false"
-                    OnClick="btnLogout_Click" />
+        <div class="header">
+            <div>
+                <h1>AgriConnect</h1>
+                <h2>Officer Dashboard</h2>
             </div>
 
-            <hr />
+            <asp:Button ID="btnLogout" runat="server"
+                Text="Logout"
+                CssClass="logout-btn"
+                CausesValidation="false"
+                OnClick="btnLogout_Click" />
+        </div>
 
-            <h3>Officer Profile Details</h3>
+        <hr />
 
-            <div class="profile-box">
+        <h3>Officer Profile Details</h3>
 
-                <div class="form-group">
-                    <label>Officer ID</label>
-                    <asp:Label ID="lblOfficerID" runat="server"
-                        CssClass="form-control"></asp:Label>
-                </div>
+        <div class="profile-box">
 
-                <div class="form-group">
-                    <label>Officer Name</label>
-                    <asp:TextBox ID="txtOfficerName" runat="server"
-                        CssClass="form-control"></asp:TextBox>
-                </div>
-
-                <div class="form-group">
-                    <label>NIC Number</label>
-                    <asp:TextBox ID="txtOfficerNIC" runat="server"
-                        CssClass="form-control"></asp:TextBox>
-                </div>
-
-                <div class="form-group">
-                    <label>Phone Number</label>
-                    <asp:TextBox ID="txtOfficerPhone" runat="server"
-                        CssClass="form-control"></asp:TextBox>
-                </div>
-
-                <div class="form-group">
-                    <label>New Password (optional)</label>
-                    <asp:TextBox ID="txtOfficerPassword" runat="server"
-                        TextMode="Password"
-                        CssClass="form-control"></asp:TextBox>
-                </div>
-
-                <asp:Button ID="btnUpdateOfficer" runat="server"
-                    Text="Update Profile"
-                    CssClass="register-btn"
-                    OnClick="btnUpdateOfficer_Click" />
-
-                <asp:Label ID="lblOfficerMessage" runat="server"
-                    CssClass="message"></asp:Label>
-
+            <div class="form-group">
+                <label>Officer ID</label>
+                <asp:Label ID="lblOfficerID" runat="server"
+                    CssClass="form-control"></asp:Label>
             </div>
+
+            <div class="form-group">
+                <label>Officer Name</label>
+                <asp:Label ID="lblOfficerName" runat="server"
+                    CssClass="form-control"></asp:Label>
+            </div>
+
+            <div class="form-group">
+                <label>Role</label>
+                <asp:Label ID="lblOfficerRole" runat="server"
+                    CssClass="form-control"></asp:Label>
+            </div>
+
+            <asp:Label ID="lblOfficerMessage" runat="server"
+                CssClass="message"></asp:Label>
 
         </div>
 
-    </form>
+        <div class="section-box">
+
+            <h3>Farmer Management</h3>
+
+            <p style="color:#66856d;">
+                View and update farmer information.
+            </p>
+
+            <div class="table-wrapper">
+
+                <asp:GridView ID="gvFarmers" runat="server"
+                    AutoGenerateColumns="False"
+                    DataKeyNames="FarmerID"
+                    CssClass="farmer-table"
+                    OnRowEditing="gvFarmers_RowEditing"
+                    OnRowCancelingEdit="gvFarmers_RowCancelingEdit"
+                    OnRowUpdating="gvFarmers_RowUpdating"
+                    EmptyDataText="No farmer records found.">
+
+                    <Columns>
+
+                        <asp:BoundField
+                            DataField="FarmerID"
+                            HeaderText="Farmer ID"
+                            ReadOnly="true" />
+
+                        <asp:BoundField
+                            DataField="FarmerNIC"
+                            HeaderText="NIC"
+                            ReadOnly="true" />
+
+                        <asp:BoundField
+                            DataField="Farmername"
+                            HeaderText="Farmer Name" />
+
+                        <asp:BoundField
+                            DataField="FarmerPhoneNo"
+                            HeaderText="Phone Number" />
+
+                        <asp:CommandField
+                            ShowEditButton="true"
+                            EditText="Edit"
+                            UpdateText="Save"
+                            CancelText="Cancel" />
+
+                    </Columns>
+
+                </asp:GridView>
+
+            </div>
+
+            <asp:Label ID="lblFarmerMessage" runat="server"
+                CssClass="message"></asp:Label>
+
+        </div>
+
+    </div>
+
+</form>
 </body>
 </html>
