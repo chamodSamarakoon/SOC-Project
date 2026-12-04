@@ -1,0 +1,27 @@
+[
+  {
+    "Name": "New Profile",
+    "Projects": [
+      {
+        "Path": "AdminAPI\\AdminAPI.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "AgriConnect.WebForms\\AgriConnect.WebForms.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "FarmerAPI\\FarmerAPI.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "SupplierAPI\\SupplierAPI.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "OfficerAPI\\OfficerAPI.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

@@ -1,16 +1,20 @@
 ﻿using System;
-using System.Configuration;
-using System.Data;
-using System.Data.SqlClient;
-using System.Text.RegularExpressions;
+using System.Net.Http;
+using System.Text;
+using System.Threading.Tasks;
 using System.Web.UI;
+using Newtonsoft.Json;
 
 namespace AgriConnect.WebForms
 {
-    public partial class Login : Page
+    public partial class Login : System.Web.UI.Page
     {
+        private static readonly HttpClient httpClient = new HttpClient();
+
         protected void Page_Load(object sender, EventArgs e)
         {
+            ValidationSettings.UnobtrusiveValidationMode = UnobtrusiveValidationMode.None;
+
             if (!IsPostBack)
             {
                 lblLoginMessage.Text = string.Empty;
@@ -21,145 +25,106 @@ namespace AgriConnect.WebForms
         {
             lblLoginMessage.Text = string.Empty;
 
-            Page.Validate();
+            Page.Validate("LoginGroup");
             if (!Page.IsValid)
                 return;
 
+            RegisterAsyncTask(new PageAsyncTask(LoginUserAsync));
+        }
+
+        private async Task LoginUserAsync()
+        {
             string nic = txtLoginNIC.Text.Trim();
-            string selectedRole = ddlUserRole.SelectedValue.Trim();
+            string role = ddlUserRole.SelectedValue.Trim();
             string password = txtLoginPassword.Text;
 
-            // 1. Input Validation
-            if (string.IsNullOrWhiteSpace(nic))
-            {
-                lblLoginMessage.Text = "Please enter your NIC.";
-                return;
-            }
+            string apiUrl = "";
+            string dashboardUrl = "";
+            object loginData = null;
 
-            if (!Regex.IsMatch(nic, @"^([0-9]{9}[vVxX]|[0-9]{12})$"))
-            {
-                lblLoginMessage.Text = "Please enter a valid NIC (e.g., 123456789V or 200012345678).";
-                return;
-            }
-
-            if (string.IsNullOrEmpty(selectedRole) || selectedRole == "Select Your Role")
-            {
-                lblLoginMessage.Text = "Please select a valid user role.";
-                return;
-            }
-
-            if (string.IsNullOrWhiteSpace(password))
-            {
-                lblLoginMessage.Text = "Please enter your password.";
-                return;
-            }
-
-            // 2. Role eka anuwa adala Database Table eka thoragannawa
-            string query = string.Empty;
-
-            switch (selectedRole)
+            switch (role)
             {
                 case "Farmer":
-                    query = @"SELECT TOP 1 FarmerID AS UserID, FarmerNIC AS NIC, Farmername AS FullName
-                              FROM Farmers
-                              WHERE FarmerNIC = @NIC AND FarmerPassword = @Password";
+                    apiUrl = "https://localhost:7184/api/Farmer/Login";
+                    dashboardUrl = "~/FarmerDashbord.aspx";
+                    loginData = new
+                    {
+                        FarmerNIC = nic,
+                        FarmerPassword = password
+                    };
                     break;
 
                 case "Supplier":
-                    query = @"SELECT TOP 1 SupplierID AS UserID, SupplierNIC AS NIC, SupplierName AS FullName
-                              FROM Suppliers
-                              WHERE SupplierNIC = @NIC AND SupplierPassword = @Password";
-                    break;
-
-                case "Admin":
-                    query = @"SELECT TOP 1 AdminID AS UserID, AdminNIC AS NIC, AdminName AS FullName
-                              FROM Admins
-                              WHERE AdminNIC = @NIC AND AdminPassword = @Password";
+                    apiUrl = "https://localhost:7037/api/Supplier/Login";
+                    dashboardUrl = "~/SuplierDashboard.aspx";
+                    loginData = new
+                    {
+                        SupplierNIC = nic,
+                        SupplierPassword = password
+                    };
                     break;
 
                 case "Officer":
-                    query = @"SELECT TOP 1 OfficerID AS UserID, OfficerNIC AS NIC, OfficerName AS FullName
-                              FROM Officers
-                              WHERE OfficerNIC = @NIC AND OfficerPassword = @Password";
+                    apiUrl = "https://localhost:7227/api/Officer/Login";
+                    dashboardUrl = "~/OfficerDashborad.aspx";
+                    loginData = new
+                    {
+                        OfficerNIC = nic,
+                        OfficerPassword = password
+                    };
+                    break;
+
+                case "Admin":
+                    apiUrl = "https://localhost:7007/api/Admin/Login";
+                    dashboardUrl = "~/AdminDashboard.aspx";
+                    loginData = new
+                    {
+                        AdminNIC = nic,
+                        AdminPassword = password
+                    };
                     break;
 
                 default:
-                    lblLoginMessage.Text = "Invalid user role selected.";
+                    lblLoginMessage.Text = "Please select a valid user role.";
                     return;
             }
 
-            // 3. Database Connection & Verification
             try
             {
-                var connSetting = ConfigurationManager.ConnectionStrings["AgriConnectConn"];
-                if (connSetting == null || string.IsNullOrWhiteSpace(connSetting.ConnectionString))
+                string jsonPayload = JsonConvert.SerializeObject(loginData);
+
+                using (var content = new StringContent(jsonPayload, Encoding.UTF8, "application/json"))
+                using (HttpResponseMessage response = await httpClient.PostAsync(apiUrl, content))
                 {
-                    lblLoginMessage.Text = "Database connection is not configured yet.";
-                    return;
-                }
+                    string responseText = await response.Content.ReadAsStringAsync();
 
-                string connString = connSetting.ConnectionString;
-
-                using (SqlConnection conn = new SqlConnection(connString))
-                using (SqlCommand cmd = new SqlCommand(query, conn))
-                {
-                    cmd.Parameters.Add("@NIC", SqlDbType.VarChar, 20).Value = nic;
-                    cmd.Parameters.Add("@Password", SqlDbType.NVarChar, 255).Value = password;
-
-                    conn.Open();
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    if (response.IsSuccessStatusCode)
                     {
-                        if (reader.Read())
-                        {
-                            string userId = reader["UserID"].ToString();
-                            string fullName = reader["FullName"] != DBNull.Value ? reader["FullName"].ToString() : nic;
+                        Session["SavedNIC"] = nic;
+                        Session["SavedRole"] = role;
 
-                            Session["UserID"] = userId;
-                            Session["SavedID"] = userId;
-                            Session["NIC"] = nic;
-                            Session["SavedNIC"] = nic;
-                            Session["Role"] = selectedRole;
-                            Session["SavedRole"] = selectedRole;
-                            Session["FullName"] = fullName;
-                            Session["SavedName"] = fullName;
-
-                            RedirectByRole(selectedRole);
-                        }
-                        else
+                        Response.Redirect(dashboardUrl, false);
+                        Context.ApplicationInstance.CompleteRequest();
+                    }
+                    else
+                    {
+                        string apiMessage = responseText;
+                        try
                         {
-                            lblLoginMessage.Text = "Invalid NIC, Role, or Password.";
+                            apiMessage = JsonConvert.DeserializeObject<string>(responseText);
                         }
+                        catch { }
+
+                        lblLoginMessage.Text = string.IsNullOrWhiteSpace(apiMessage)
+                            ? "Invalid NIC, Role, or Password."
+                            : Server.HtmlEncode(apiMessage);
                     }
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                lblLoginMessage.Text = "Database connection error. Please try again.";
+                lblLoginMessage.Text = "Login Error: " + Server.HtmlEncode(ex.Message);
             }
-        }
-
-        private void RedirectByRole(string role)
-        {
-            switch (role)
-            {
-                case "Admin":
-                    Response.Redirect("~/AdminDashboard.aspx", false);
-                    break;
-                case "Farmer":
-                    Response.Redirect("~/FarmerDashbord.aspx", false);
-                    break;
-                case "Officer":
-                    Response.Redirect("~/OfficerDashborad.aspx", false);
-                    break;
-                case "Supplier":
-                    Response.Redirect("~/SuplierDashboard.aspx", false);
-                    break;
-                default:
-                    lblLoginMessage.Text = "Dashboard not configured for this role.";
-                    break;
-            }
-
-            Context.ApplicationInstance.CompleteRequest();
         }
     }
 }
