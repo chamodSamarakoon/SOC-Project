@@ -1,11 +1,11 @@
 ﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="FarmerDashbord.aspx.cs" Inherits="AgriConnect.WebForms.FarmerDashbord" %>
 
-\<!DOCTYPE html>
+<!DOCTYPE html>
 
-\<html xmlns="[http://www.w3.org/1999/xhtml](http://www.w3.org/1999/xhtml)">
-\<head runat="server">
-    \<title>AgriConnect FarmerDashbord\</title>
-    \<style>
+<html xmlns="[http://www.w3.org/1999/xhtml](http://www.w3.org/1999/xhtml)">
+<head runat="server">
+    <title>AgriConnect FarmerDashbord</title>
+    <style>
     body{
         background-color:#f4f1e8;
        font-family:Arial;

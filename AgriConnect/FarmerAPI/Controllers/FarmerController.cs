@@ -1,7 +1,8 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using AgriConnect.Dto;
+﻿using AgriConnect.Dto;
 using FarmerAPI.Repositories.Interface;
+using FarmerAPI.Repositories.Services;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 
 namespace AgriConnect.Controllers
 {
@@ -16,11 +17,16 @@ namespace AgriConnect.Controllers
             _FarmerRepository = FarmerRepository;
         }
 
-        [HttpGet("GetFarmerDetails")]
-        public IActionResult GetFarmerDetails()
+        [HttpPost("GetFarmerDetails")]
+        public IActionResult GetFarmerDetails([FromBody] FarmerDto loginDto)
         {
-            var farmers = _FarmerRepository.GetFarmerDetails();
-            return Ok(farmers);
+            var farmer = _FarmerRepository.GetFarmerDetails(loginDto.FarmerNIC.Trim(), loginDto.FarmerPassword);
+            if (farmer == null)
+            {
+                return Unauthorized("Invalid NIC or Password.");
+            }
+
+            return Ok(farmer);
         }
 
         [HttpPost("AddFarmer")]
