@@ -15,9 +15,28 @@ namespace FarmerAPI.Repositories.Services
         {
             _context = context;
         }
-        public List<Farmer> GetFarmerDetails()
+        public Farmer? GetFarmerDetails(string farmerNic, string plainPassword)
         {
-            return _context.FarmerDetails.ToList();
+            var farmer = _context.FarmerDetails.FirstOrDefault(f => f.FarmerNIC == farmerNic);
+            if (farmer == null || string.IsNullOrEmpty(farmer.FarmerPassword))
+            {
+                return null;
+            }
+
+            var result = _passwordHasher.VerifyHashedPassword(farmer, farmer.FarmerPassword, plainPassword);
+
+            if (result == PasswordVerificationResult.Failed)
+            {
+                return null;
+            }
+
+            if (result == PasswordVerificationResult.SuccessRehashNeeded)
+            {
+                farmer.FarmerPassword = _passwordHasher.HashPassword(farmer, plainPassword);
+                _context.SaveChanges();
+            }
+
+            return farmer;
         }
 
         public string AddFarmer(FarmerDto farmers)

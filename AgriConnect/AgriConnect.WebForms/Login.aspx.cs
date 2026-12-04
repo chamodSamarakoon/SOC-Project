@@ -45,7 +45,7 @@ namespace AgriConnect.WebForms
             switch (role)
             {
                 case "Farmer":
-                    apiUrl = "https://localhost:7184/api/Farmer/Login";
+                    apiUrl = "https://localhost:7184/api/Farmer/GetFarmerDetails";
                     dashboardUrl = "~/FarmerDashbord.aspx";
                     loginData = new
                     {

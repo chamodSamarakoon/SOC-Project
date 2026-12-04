@@ -5,8 +5,9 @@ namespace FarmerAPI.Repositories.Interface
 {
     public interface IFarmerRepository
     {
-        List<Farmer> GetFarmerDetails();
+        Farmer? GetFarmerDetails(string farmerNic, string plainPassword);
         string AddFarmer(FarmerDto farmers);
         string UpdateFarmer(FarmerUpdateDto farmers);
+        
     }
 }
