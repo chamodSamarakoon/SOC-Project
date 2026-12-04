@@ -25,10 +25,5 @@ namespace OfficerAPI.Controllers
             var result = _verificationRepository.AddVerification(verification);
             return Ok(result);
         }
-        public IActionResult UpdateVerification(VerificationUpdateDto verification)
-        {
-            var result = _verificationRepository.UpdateVerification(verification);
-            return Ok(result);
-        }
     }
 }

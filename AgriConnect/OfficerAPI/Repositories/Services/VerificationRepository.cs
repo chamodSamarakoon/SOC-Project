@@ -1,6 +1,6 @@
 ﻿using AgriConnect.Data.Models;
 using AgriConnect.Data;
-using AgriConnect.Dto;
+using OfficerAPI.Dto;
 using Microsoft.AspNetCore.Identity;
 using OfficerAPI.Repositories.Interface;
 

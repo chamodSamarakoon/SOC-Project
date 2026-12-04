@@ -59,7 +59,7 @@ namespace AgriConnect.WebForms
 
                 case "Officer":
 
-                    apiUrl = "https://localhost:7002/api/Officer/AddOfficer";
+                    apiUrl = "https://localhost:7227/api/Officer/AddOfficer";
 
                     registrationData = new
                     {
@@ -74,7 +74,7 @@ namespace AgriConnect.WebForms
 
                 case "Supplier":
 
-                    apiUrl = "https://localhost:7003/api/Supplier/AddSupplier";
+                    apiUrl = "https://localhost:7037/api/Supplier/AddSupplier";
 
                     registrationData = new
                     {
@@ -90,7 +90,7 @@ namespace AgriConnect.WebForms
 
                 case "Admin":
 
-                    apiUrl = "https://localhost:7004/api/Admin/AddAdmin";
+                    apiUrl = "https://localhost:7007/api/Admin/AddAdmin";
 
                     registrationData = new
                     {
