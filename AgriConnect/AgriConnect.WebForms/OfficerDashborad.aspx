@@ -70,10 +70,16 @@
         .form-control {
             width: 100%;
             padding: 11px;
-            border: 1px solid #cccccc;
+            border: 1px solid #cbd8cc;
             border-radius: 6px;
             font-size: 14px;
             box-sizing: border-box;
+        }
+
+        .readonly-field {
+            background-color: #edf2ed;
+            color: #174d32;
+            font-weight: 500;
         }
 
         .register-btn {
@@ -184,20 +190,23 @@
 
             <div class="form-group">
                 <label>Officer ID</label>
-                <asp:Label ID="lblOfficerID" runat="server"
-                    CssClass="form-control"></asp:Label>
+                <asp:TextBox ID="txtOfficerID" runat="server"
+                    CssClass="form-control readonly-field"
+                    ReadOnly="true"></asp:TextBox>
             </div>
 
             <div class="form-group">
                 <label>Officer Name</label>
-                <asp:Label ID="lblOfficerName" runat="server"
-                    CssClass="form-control"></asp:Label>
+                <asp:TextBox ID="txtOfficerName" runat="server"
+                    CssClass="form-control readonly-field"
+                    ReadOnly="true"></asp:TextBox>
             </div>
 
             <div class="form-group">
                 <label>Role</label>
-                <asp:Label ID="lblOfficerRole" runat="server"
-                    CssClass="form-control"></asp:Label>
+                <asp:TextBox ID="txtOfficerRole" runat="server"
+                    CssClass="form-control readonly-field"
+                    ReadOnly="true"></asp:TextBox>
             </div>
 
             <asp:Label ID="lblOfficerMessage" runat="server"

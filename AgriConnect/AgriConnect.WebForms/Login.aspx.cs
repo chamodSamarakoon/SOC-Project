@@ -7,39 +7,61 @@ using System.Web.UI.WebControls;
 
 namespace AgriConnect.WebForms
 {
-    public partial class Login : System.Web.UI.Page
+    public partial class Login : Page
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-
+            if (!IsPostBack)
+            {
+                lblLoginMessage.Text = string.Empty;
+            }
         }
+
         protected void btnLogin_Click(object sender, EventArgs e)
         {
             if (!Page.IsValid)
                 return;
 
             string nic = txtLoginNIC.Text.Trim();
+            string selectedRole = ddlUserRole.SelectedValue.Trim();
             string password = txtLoginPassword.Text;
 
-            // Kalin register unu details ekka check karanawa
-            if (Session["SavedNIC"] != null &&
-                nic == Session["SavedNIC"].ToString() &&
-                password == Session["SavedPassword"].ToString())
+            if (string.IsNullOrEmpty(selectedRole))
             {
-                string role = Session["SavedRole"].ToString();
+                lblLoginMessage.Text = "Please select a valid user role.";
+                return;
+            }
 
-                if (role == "Farmer")
-                    Response.Redirect("FarmerDashbord.aspx");
-                else if (role == "Supplier")
-                    Response.Redirect("SuplierDashboard.aspx");
-                else if (role == "Officer")
-                    Response.Redirect("OfficerDashboard.aspx");
-            }
-            else
+            // TODO: Backend developer will add Database / API check here later.
+            Session["NIC"] = nic;
+            Session["Role"] = selectedRole;
+
+            RedirectByRole(selectedRole);
+        }
+
+        private void RedirectByRole(string role)
+        {
+            switch (role.Trim().ToLower())
             {
-                lblLoginMessage.ForeColor = System.Drawing.Color.Red;
-                lblLoginMessage.Text = "Email or Password is wrong! Please register first.";
+                case "admin":
+                    Response.Redirect("~/AdminDashboard.aspx", false);
+                    break;
+                case "farmer":
+                    Response.Redirect("~/FarmerDashbord.aspx", false);
+                    break;
+                case "officer":
+                    Response.Redirect("~/OfficerDashborad.aspx", false);
+                    break;
+                case "supplier":
+                case "suplier":
+                    Response.Redirect("~/SuplierDashboard.aspx", false);
+                    break;
+                default:
+                    lblLoginMessage.Text = "Dashboard not configured for this role.";
+                    break;
             }
+
+            Context.ApplicationInstance.CompleteRequest();
         }
     }
 }

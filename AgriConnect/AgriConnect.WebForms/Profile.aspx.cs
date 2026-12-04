@@ -11,6 +11,9 @@ namespace AgriConnect.WebForms
 {
     public partial class Profile : System.Web.UI.Page
     {
+        // Set to true when backend APIs are running
+        private const bool UseApi = false;
+
         private static readonly HttpClient client = new HttpClient();
 
         private class FarmerData
@@ -50,24 +53,86 @@ namespace AgriConnect.WebForms
         {
             if (!IsPostBack)
             {
-                txtRole.Text = "Farmer";
-                txtID.Text = "1001";
-                txtNIC.Text = "200012345678";
-                txtFullName.Text = "Sample User";
-                txtPhoneNo.Text = "0771234567";
+                if (UseApi)
+                {
+                    RegisterAsyncTask(new PageAsyncTask(LoadProfileAsync));
+                }
+                else
+                {
+                    LoadSampleProfileByRole();
+                }
+            }
+        }
 
-                pnlCategory.Visible = false;
-                lblProfileMessage.Text = "";
+        private string GetCurrentRole()
+        {
+            if (Session["Role"] != null && !string.IsNullOrWhiteSpace(Session["Role"].ToString()))
+                return Session["Role"].ToString();
+
+            if (Session["SavedRole"] != null && !string.IsNullOrWhiteSpace(Session["SavedRole"].ToString()))
+                return Session["SavedRole"].ToString();
+
+            return "Farmer"; // Default preview role
+        }
+
+        private string GetCurrentNIC()
+        {
+            if (Session["NIC"] != null && !string.IsNullOrWhiteSpace(Session["NIC"].ToString()))
+                return Session["NIC"].ToString();
+
+            if (Session["SavedNIC"] != null && !string.IsNullOrWhiteSpace(Session["SavedNIC"].ToString()))
+                return Session["SavedNIC"].ToString();
+
+            return "200012345678";
+        }
+
+        private void LoadSampleProfileByRole()
+        {
+            string role = GetCurrentRole();
+            string nic = GetCurrentNIC();
+
+            txtRole.Text = role;
+            txtNIC.Text = nic;
+            pnlCategory.Visible = role.Equals("Supplier", StringComparison.OrdinalIgnoreCase);
+            lblProfileMessage.Text = string.Empty;
+
+            switch (role.Trim().ToLower())
+            {
+                case "supplier":
+                    txtID.Text = Session["SavedID"] != null ? Session["SavedID"].ToString() : "3001";
+                    txtFullName.Text = Session["SavedName"] != null ? Session["SavedName"].ToString() : "GreenSeed Supplies";
+                    txtPhoneNo.Text = Session["SavedPhone"] != null ? Session["SavedPhone"].ToString() : "0759988776";
+                    txtCategory.Text = "Fertilizer & Seeds";
+                    break;
+
+                case "officer":
+                    txtID.Text = Session["SavedID"] != null ? Session["SavedID"].ToString() : "2001";
+                    txtFullName.Text = Session["SavedName"] != null ? Session["SavedName"].ToString() : "Sample Officer";
+                    txtPhoneNo.Text = Session["SavedPhone"] != null ? Session["SavedPhone"].ToString() : "0705544332";
+                    break;
+
+                case "admin":
+                    txtID.Text = Session["SavedID"] != null ? Session["SavedID"].ToString() : "4001";
+                    txtFullName.Text = Session["SavedName"] != null ? Session["SavedName"].ToString() : "System Administrator";
+                    txtPhoneNo.Text = Session["SavedPhone"] != null ? Session["SavedPhone"].ToString() : "0711122334";
+                    break;
+
+                default: // Farmer
+                    txtRole.Text = "Farmer";
+                    txtID.Text = Session["SavedID"] != null ? Session["SavedID"].ToString() : "1001";
+                    txtFullName.Text = Session["SavedName"] != null ? Session["SavedName"].ToString() : "Sample Farmer";
+                    txtPhoneNo.Text = Session["SavedPhone"] != null ? Session["SavedPhone"].ToString() : "0771234567";
+                    break;
             }
         }
 
         private async Task LoadProfileAsync()
         {
-            string nic = Session["SavedNIC"].ToString();
-            string role = Session["SavedRole"].ToString();
+            string nic = GetCurrentNIC();
+            string role = GetCurrentRole();
 
             txtRole.Text = role;
-            pnlCategory.Visible = (role == "Supplier");
+            pnlCategory.Visible = role.Equals("Supplier", StringComparison.OrdinalIgnoreCase);
 
             try
             {
@@ -80,7 +145,7 @@ namespace AgriConnect.WebForms
                         break;
 
                     case "Supplier":
-                        url = "https://localhost:7032/api/Supplier/GetSupplierDetails";
+                        url = "https://localhost:7037/api/Supplier/GetSupplierDetails";
                         break;
 
                     case "Officer":
@@ -92,7 +157,7 @@ namespace AgriConnect.WebForms
                         break;
 
                     default:
-                        lblProfileMessage.Text = "Invalid user role.";
+                        ShowMessage("Invalid user role.", true);
                         return;
                 }
 
@@ -100,7 +165,7 @@ namespace AgriConnect.WebForms
 
                 if (!response.IsSuccessStatusCode)
                 {
-                    lblProfileMessage.Text = "Unable to load profile details.";
+                    ShowMessage("Unable to load profile details.", true);
                     return;
                 }
 
@@ -112,7 +177,6 @@ namespace AgriConnect.WebForms
                         {
                             var users = JsonConvert.DeserializeObject<List<FarmerData>>(json);
                             var user = users.FirstOrDefault(x => x.FarmerNIC == nic);
-
                             if (user == null) break;
 
                             txtID.Text = user.FarmerID.ToString();
@@ -126,7 +190,6 @@ namespace AgriConnect.WebForms
                         {
                             var users = JsonConvert.DeserializeObject<List<SupplierData>>(json);
                             var user = users.FirstOrDefault(x => x.SupplierNIC == nic);
-
                             if (user == null) break;
 
                             txtID.Text = user.SupplierID.ToString();
@@ -141,7 +204,6 @@ namespace AgriConnect.WebForms
                         {
                             var users = JsonConvert.DeserializeObject<List<OfficerData>>(json);
                             var user = users.FirstOrDefault(x => x.OfficerNIC == nic);
-
                             if (user == null) break;
 
                             txtID.Text = user.OfficerID.ToString();
@@ -155,7 +217,6 @@ namespace AgriConnect.WebForms
                         {
                             var users = JsonConvert.DeserializeObject<List<AdminData>>(json);
                             var user = users.FirstOrDefault(x => x.AdminNIC == nic);
-
                             if (user == null) break;
 
                             txtID.Text = user.AdminID.ToString();
@@ -166,39 +227,35 @@ namespace AgriConnect.WebForms
                         }
                 }
 
-                lblProfileMessage.Text = "Profile details not found.";
+                ShowMessage("Profile details not found.", true);
             }
             catch (Exception ex)
             {
-                lblProfileMessage.ForeColor =
-                    System.Drawing.Color.Red;
-                lblProfileMessage.Text =
-                    "Error loading profile: " +
-                    Server.HtmlEncode(ex.Message);
+                ShowMessage("Error loading profile: " + Server.HtmlEncode(ex.Message), true);
             }
         }
 
         protected void btnUpdate_Click(object sender, EventArgs e)
         {
-            RegisterAsyncTask(
-                new PageAsyncTask(UpdateProfileAsync));
+            RegisterAsyncTask(new PageAsyncTask(UpdateProfileAsync));
         }
 
         private async Task UpdateProfileAsync()
         {
-            string role = Session["SavedRole"]?.ToString();
+            await Task.Yield();
 
-            if (string.IsNullOrEmpty(role))
-            {
-                Response.Redirect("Login.aspx");
-                return;
-            }
-
+            string role = GetCurrentRole();
             int userID;
 
             if (!int.TryParse(txtID.Text, out userID))
             {
                 ShowMessage("Invalid User ID.", true);
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(txtFullName.Text) || string.IsNullOrWhiteSpace(txtPhoneNo.Text))
+            {
+                ShowMessage("Full Name and Phone Number are required.", true);
                 return;
             }
 
@@ -211,15 +268,20 @@ namespace AgriConnect.WebForms
                 return;
             }
 
-            // Existing Supplier, Officer and Admin Update methods
-            // hash the supplied password unconditionally.
-            // Therefore a new password is required for these roles.
-            if (role != "Farmer" &&
-                string.IsNullOrWhiteSpace(password))
+            if (!UseApi)
             {
-                ShowMessage(
-                    "Please enter a new password to update your profile.",
-                    true);
+                Session["SavedName"] = txtFullName.Text.Trim();
+                Session["SavedPhone"] = txtPhoneNo.Text.Trim();
+                txtNewPassword.Text = string.Empty;
+                txtConfirmPassword.Text = string.Empty;
+
+                ShowMessage("UI Preview: " + role + " profile updated successfully!", false);
+                return;
+            }
+
+            if (role != "Farmer" && string.IsNullOrWhiteSpace(password))
+            {
+                ShowMessage("Please enter a new password to update your profile.", true);
                 return;
             }
 
@@ -230,7 +292,6 @@ namespace AgriConnect.WebForms
             {
                 case "Farmer":
                     url = "https://localhost:7184/api/Farmer/UpdateFarmer";
-
                     updateData = new
                     {
                         FarmerID = userID,
@@ -242,8 +303,7 @@ namespace AgriConnect.WebForms
                     break;
 
                 case "Supplier":
-                    url = "https://localhost:7032/api/Supplier/UpdateSupplier";
-
+                    url = "https://localhost:7037/api/Supplier/UpdateSupplier";
                     updateData = new
                     {
                         SupplierID = userID,
@@ -257,7 +317,6 @@ namespace AgriConnect.WebForms
 
                 case "Officer":
                     url = "https://localhost:7227/api/Officer/UpdateOfficer";
-
                     updateData = new
                     {
                         OfficerID = userID,
@@ -270,7 +329,6 @@ namespace AgriConnect.WebForms
 
                 case "Admin":
                     url = "https://localhost:7007/api/Admin/UpdateAdmin";
-
                     updateData = new
                     {
                         AdminID = userID,
@@ -290,15 +348,10 @@ namespace AgriConnect.WebForms
             {
                 string json = JsonConvert.SerializeObject(updateData);
 
-                using (var content = new StringContent(
-                    json, Encoding.UTF8, "application/json"))
+                using (var content = new StringContent(json, Encoding.UTF8, "application/json"))
                 {
-                    HttpResponseMessage response =
-                        await client.PutAsync(url, content);
-
-                    string result =
-                        await response.Content.ReadAsStringAsync();
-
+                    HttpResponseMessage response = await client.PutAsync(url, content);
+                    string result = await response.Content.ReadAsStringAsync();
                     string message = result;
 
                     try
@@ -310,13 +363,10 @@ namespace AgriConnect.WebForms
                     }
 
                     if (response.IsSuccessStatusCode &&
-                        message.IndexOf(
-                            "successfully",
-                            StringComparison.OrdinalIgnoreCase) >= 0)
+                        message.IndexOf("successfully", StringComparison.OrdinalIgnoreCase) >= 0)
                     {
                         txtNewPassword.Text = "";
                         txtConfirmPassword.Text = "";
-
                         ShowMessage("Profile updated successfully!", false);
                     }
                     else
@@ -327,18 +377,16 @@ namespace AgriConnect.WebForms
             }
             catch (Exception ex)
             {
-                ShowMessage(
-                    "Update Error: " + ex.Message, true);
+                ShowMessage("Update Error: " + ex.Message, true);
             }
         }
 
-        private void ShowMessage(string message, bool isError)
+        private void ShowMessage(string text, bool isError)
         {
             lblProfileMessage.ForeColor = isError
                 ? System.Drawing.Color.Red
                 : System.Drawing.Color.Green;
-
-            lblProfileMessage.Text = Server.HtmlEncode(message);
+            lblProfileMessage.Text = Server.HtmlEncode(text);
         }
     }
 }
