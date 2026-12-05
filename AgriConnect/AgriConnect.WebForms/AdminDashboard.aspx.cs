@@ -36,11 +36,10 @@ namespace AgriConnect.WebForms
 
         private void LoadDashboard()
         {
-            // TODO: Replace with real database/API counts later.
-            lblTotalFarmers.Text = "-";
-            lblTotalBuyers.Text = "-";
-            lblTotalSuppliers.Text = "-";
-            lblTotalOfficers.Text = "-";
+            lblTotalFarmers.Text = GetSampleFarmers().Rows.Count.ToString();
+            lblTotalBuyers.Text = GetSampleOrders().Rows.Count.ToString();
+            lblTotalSuppliers.Text = GetSampleSuppliers().Rows.Count.ToString();
+            lblTotalOfficers.Text = GetSampleOfficers().Rows.Count.ToString();
         }
 
         protected void Navigate_Click(object sender, EventArgs e)

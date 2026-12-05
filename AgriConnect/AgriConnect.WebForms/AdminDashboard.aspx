@@ -76,7 +76,7 @@
             color: #ffffff;
         }
 
-        /* MAIN CONTENT (Sidebar එකෙන් ඈත් කරලා ලස්සන space එකක්) */
+        /* MAIN CONTENT */
         .main {
             margin-left: 275px;
             padding: 32px 35px 32px 15px;
@@ -267,19 +267,20 @@
         }
 
         .profile-btn {
-    background-color: #174d32;
-    color: white;
-    border: none;
-    border-radius: 6px;
-    padding: 8px 18px;
-    font-size: 14px;
-    font-weight: bold;
-    cursor: pointer;
-    margin-right: 8px;
-}
-.profile-btn:hover {
-    background-color: #66856d;
-}
+            background-color: #174d32;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 18px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-right: 8px;
+        }
+
+        .profile-btn:hover {
+            background-color: #66856d;
+        }
 
         @media (max-width: 1000px) {
             .cards {
@@ -351,7 +352,6 @@
                 📨 Supply Requests
             </asp:LinkButton>
 
-
             <div class="menu-title">Account</div>
 
             <a href="Login.aspx" class="nav-link">🚪 Logout</a>
@@ -379,24 +379,36 @@
                         <div class="card-icon">👨‍🌾</div>
                         <h3>Total Farmers</h3>
                         <p><asp:Label ID="lblTotalFarmers" runat="server" Text="-" /></p>
+                        <asp:LinkButton ID="lnkCardFarmers" runat="server" CssClass="detail-link" CommandArgument="Farmers" OnClick="Navigate_Click">
+                            View Details →
+                        </asp:LinkButton>
                     </div>
 
                     <div class="card">
                         <div class="card-icon">🛒</div>
-                        <h3>Total Buyers</h3>
+                        <h3>Total Order</h3>
                         <p><asp:Label ID="lblTotalBuyers" runat="server" Text="-" /></p>
+                        <asp:LinkButton ID="lnkCardOrders" runat="server" CssClass="detail-link" CommandArgument="Orders" OnClick="Navigate_Click">
+                            View Details →
+                        </asp:LinkButton>
                     </div>
 
                     <div class="card">
                         <div class="card-icon">🚜</div>
                         <h3>Total Suppliers</h3>
                         <p><asp:Label ID="lblTotalSuppliers" runat="server" Text="-" /></p>
+                        <asp:LinkButton ID="lnkCardSuppliers" runat="server" CssClass="detail-link" CommandArgument="Suppliers" OnClick="Navigate_Click">
+                            View Details →
+                        </asp:LinkButton>
                     </div>
 
                     <div class="card">
                         <div class="card-icon">👨‍💼</div>
                         <h3>Total Officers</h3>
                         <p><asp:Label ID="lblTotalOfficers" runat="server" Text="-" /></p>
+                        <asp:LinkButton ID="lnkCardOfficers" runat="server" CssClass="detail-link" CommandArgument="Officers" OnClick="Navigate_Click">
+                            View Details →
+                        </asp:LinkButton>
                     </div>
                 </div>
 
@@ -471,7 +483,7 @@
                 </div>
             </asp:Panel>
 
-            <!-- 2. DETAIL VIEW PANEL (Menu හෝ View Details click කළාම පෙන්වන කොටස) -->
+            <!-- 2. DETAIL VIEW PANEL -->
             <asp:Panel ID="pnlSectionDetail" runat="server" Visible="false">
                 <div class="management-section">
                     <div class="detail-header">
@@ -489,15 +501,16 @@
             <div class="footer">
                 © 2026 AgriConnect. All Rights Reserved.
             </div>
-            <div>
-    <asp:Button ID="btnProfile" runat="server" Text="Profile" CssClass="register-btn"
-        style="width: auto; padding: 8px 18px; background-color: #174d32; margin-right: 8px;"
-        CausesValidation="false" OnClick="btnProfile_Click" />
 
-    <asp:Button ID="btnLogout" runat="server" Text="Logout" CssClass="register-btn"
-        style="width: auto; padding: 8px 18px; background-color: #c0392b;"
-        CausesValidation="false" OnClick="btnLogout_Click" />
-</div
+            <div>
+                <asp:Button ID="btnProfile" runat="server" Text="Profile" CssClass="register-btn"
+                    style="width: auto; padding: 8px 18px; background-color: #174d32; margin-right: 8px;"
+                    CausesValidation="false" OnClick="btnProfile_Click" />
+
+                <asp:Button ID="btnLogout" runat="server" Text="Logout" CssClass="register-btn"
+                    style="width: auto; padding: 8px 18px; background-color: #c0392b;"
+                    CausesValidation="false" OnClick="btnLogout_Click" />
+            </div>
         </div>
     </form>
 </body>

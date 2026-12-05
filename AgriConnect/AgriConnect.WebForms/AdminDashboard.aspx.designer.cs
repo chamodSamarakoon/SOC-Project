@@ -114,6 +114,15 @@ namespace AgriConnect.WebForms
         protected global::System.Web.UI.WebControls.Label lblTotalFarmers;
 
         /// <summary>
+        /// lnkCardFarmers control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.LinkButton lnkCardFarmers;
+
+        /// <summary>
         /// lblTotalBuyers control.
         /// </summary>
         /// <remarks>
@@ -121,6 +130,15 @@ namespace AgriConnect.WebForms
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Label lblTotalBuyers;
+
+        /// <summary>
+        /// lnkCardOrders control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.LinkButton lnkCardOrders;
 
         /// <summary>
         /// lblTotalSuppliers control.
@@ -132,6 +150,15 @@ namespace AgriConnect.WebForms
         protected global::System.Web.UI.WebControls.Label lblTotalSuppliers;
 
         /// <summary>
+        /// lnkCardSuppliers control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.LinkButton lnkCardSuppliers;
+
+        /// <summary>
         /// lblTotalOfficers control.
         /// </summary>
         /// <remarks>
@@ -139,6 +166,15 @@ namespace AgriConnect.WebForms
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Label lblTotalOfficers;
+
+        /// <summary>
+        /// lnkCardOfficers control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.LinkButton lnkCardOfficers;
 
         /// <summary>
         /// btnViewFarmers control.
