@@ -231,7 +231,7 @@
                     OnRowEditing="gvFarmers_RowEditing"
                     OnRowCancelingEdit="gvFarmers_RowCancelingEdit"
                     OnRowUpdating="gvFarmers_RowUpdating"
-                    EmptyDataText="No farmer records found.">
+                    EmptyDataText="No farmer records found." OnSelectedIndexChanged="gvFarmers_SelectedIndexChanged">
 
                     <Columns>
 

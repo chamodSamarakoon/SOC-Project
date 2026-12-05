@@ -16,7 +16,7 @@ namespace AgriConnect.Controllers
             _adminRepository = adminRepository;
         }
 
-        [HttpGet("GetAdminDetails")]
+        [HttpPost("GetAdminDetails")]
         public IActionResult GetAdminDetails([FromBody] AdminDto loginDto)
         {
             var admin = _adminRepository.GetAdminDetails(loginDto.AdminNIC.Trim(), loginDto.AdminPassword);

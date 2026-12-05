@@ -230,5 +230,10 @@ namespace AgriConnect.WebForms
             public string FarmerPhoneNo { get; set; }
             public string FarmerPassword { get; set; }
         }
+
+        protected void gvFarmers_SelectedIndexChanged(object sender, EventArgs e)
+        {
+
+        }
     }
 }

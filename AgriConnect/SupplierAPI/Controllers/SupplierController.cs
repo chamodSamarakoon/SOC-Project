@@ -15,7 +15,7 @@ namespace AgriConnect.Controllers
             _SupplierRepository = SupplierRepository;
         }
 
-        [HttpGet("GetSupplierDetails")]
+        [HttpPost("GetSupplierDetails")]
         public IActionResult GetSupplierDetails([FromBody] SupplierDto loginDto)
         {
             var supplier = _SupplierRepository.GetSupplierDetails(loginDto.SupplierNIC.Trim(), loginDto.SupplierPassword);

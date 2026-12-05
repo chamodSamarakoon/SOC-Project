@@ -15,7 +15,7 @@ namespace AgriConnect.Controllers
             _OfficerRepository = OfficerRepository;
         }
 
-        [HttpGet("GetOfficerDetails")]
+        [HttpPost("GetOfficerDetails")]
         public IActionResult GetOfficerDetails([FromBody] OfficerDto loginDto)
         {
             var officer = _OfficerRepository.GetOfficerDetails(loginDto.OfficerNIC.Trim(), loginDto.OfficerPassword);
