@@ -5,7 +5,7 @@ namespace SupplierAPI.Repositories.Interface
 {
     public interface ISupplierRepository
     {
-        List<Supplier> GetSupplierDetails();
+        Supplier? GetSupplierDetails(string supplierNIC, string supplierPassword);
         string AddSupplier(SupplierDto suppliers);
         string UpdateSupplier(SupplierUpdateDto suppliers);
 

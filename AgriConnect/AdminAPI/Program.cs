@@ -1,6 +1,8 @@
 
 using AgriConnect.Data;
 using Microsoft.EntityFrameworkCore;
+using AdminAPI.Repositories.Service;
+using AdminAPI.Repositories.Interface;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,6 +14,7 @@ builder.Services.AddDbContext<AgriConnectDBContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddScoped<AgriConnectDBContext>();
+builder.Services.AddScoped<IAdminRepository, AdminRepository>();
 
 var app = builder.Build();
 

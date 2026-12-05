@@ -14,9 +14,28 @@ namespace SupplierAPI.Repositories.Services
         {
             _context = context;
         }
-        public List<Supplier> GetSupplierDetails()
+        public Supplier? GetSupplierDetails(string supplierNIC, string supplierPassword)
         {
-            return _context.SupplierDetails.ToList();
+            var supplier = _context.SupplierDetails.FirstOrDefault(s => s.SupplierNIC == supplierNIC);
+            if (supplier == null || string.IsNullOrEmpty(supplier.SupplierPassword))
+            {
+                return null;
+            }
+
+            var result = _passwordHasher.VerifyHashedPassword(supplier, supplier.SupplierPassword, supplierPassword);
+
+            if (result == PasswordVerificationResult.Failed)
+            {
+                return null;
+            }
+
+            if (result == PasswordVerificationResult.SuccessRehashNeeded)
+            {
+                supplier.SupplierPassword = _passwordHasher.HashPassword(supplier, supplierPassword);
+                _context.SaveChanges();
+            }
+
+            return supplier;
         }
 
         public string AddSupplier(SupplierDto suppliers)
@@ -35,7 +54,6 @@ namespace SupplierAPI.Repositories.Services
                 SupplierName = suppliers.SupplierName,
                 SupplierNIC = suppliers.SupplierNIC,
                 SupplierPhoneNo = suppliers.SupplierPhoneNo,
-                Category = suppliers.Category
             };
             supplier.SupplierPassword = _passwordHasher.HashPassword(supplier, suppliers.SupplierPassword);
             _context.SupplierDetails.Add(supplier);
@@ -54,7 +72,6 @@ namespace SupplierAPI.Repositories.Services
             supplier.SupplierName = suppliers.SupplierName;
             supplier.SupplierNIC = suppliers.SupplierNIC;
             supplier.SupplierPhoneNo = suppliers.SupplierPhoneNo;
-            supplier.Category = suppliers.Category;
             supplier.SupplierPassword = _passwordHasher.HashPassword(supplier, suppliers.SupplierPassword);
 
             _context.SaveChanges();

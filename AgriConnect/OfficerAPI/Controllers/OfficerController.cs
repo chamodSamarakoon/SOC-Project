@@ -16,10 +16,15 @@ namespace AgriConnect.Controllers
         }
 
         [HttpGet("GetOfficerDetails")]
-        public IActionResult GetOfficerDetails()
+        public IActionResult GetOfficerDetails([FromBody] OfficerDto loginDto)
         {
-            var officerDetails = _OfficerRepository.GetOfficerDetails();
-            return Ok(officerDetails);
+            var officer = _OfficerRepository.GetOfficerDetails(loginDto.OfficerNIC.Trim(), loginDto.OfficerPassword);
+            if (officer == null)
+            {
+                return Unauthorized("Invalid NIC or Password.");
+            }
+
+            return Ok(officer);
         }
 
         [HttpPost("AddOfficer")]

@@ -14,9 +14,28 @@ namespace AdminAPI.Repositories.Service
         {
             _context = context;
         }
-        public List<Admin> GetAdminDetails()
+        public Admin? GetAdminDetails(string adminNIC, string adminPassword)
         {
-            return _context.AdminDetails.ToList();
+            var admin = _context.AdminDetails.FirstOrDefault(a => a.AdminNIC == adminNIC);
+            if (admin == null || string.IsNullOrEmpty(admin.AdminPassword))
+            {
+                return null;
+            }
+
+            var result = _passwordHasher.VerifyHashedPassword(admin, admin.AdminPassword, adminPassword);
+
+            if (result == PasswordVerificationResult.Failed)
+            {
+                return null;
+            }
+
+            if (result == PasswordVerificationResult.SuccessRehashNeeded)
+            {
+                admin.AdminPassword = _passwordHasher.HashPassword(admin, adminPassword);
+                _context.SaveChanges();
+            }
+
+            return admin;
         }
         public string AddAdmin(AdminDto admins)
         {

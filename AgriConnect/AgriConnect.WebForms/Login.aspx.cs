@@ -55,7 +55,7 @@ namespace AgriConnect.WebForms
                     break;
 
                 case "Supplier":
-                    apiUrl = "https://localhost:7037/api/Supplier/Login";
+                    apiUrl = "https://localhost:7032/api/Supplier/GetSupplierDetails";
                     dashboardUrl = "~/SuplierDashboard.aspx";
                     loginData = new
                     {
@@ -65,7 +65,7 @@ namespace AgriConnect.WebForms
                     break;
 
                 case "Officer":
-                    apiUrl = "https://localhost:7227/api/Officer/Login";
+                    apiUrl = "https://localhost:7227/api/Officer/GetOfficerDetails";
                     dashboardUrl = "~/OfficerDashborad.aspx";
                     loginData = new
                     {
@@ -75,7 +75,7 @@ namespace AgriConnect.WebForms
                     break;
 
                 case "Admin":
-                    apiUrl = "https://localhost:7007/api/Admin/Login";
+                    apiUrl = "https://localhost:7007/api/Admin/GetAdminDetails";
                     dashboardUrl = "~/AdminDashboard.aspx";
                     loginData = new
                     {

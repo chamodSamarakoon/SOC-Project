@@ -1,5 +1,7 @@
 using AgriConnect.Data;
 using Microsoft.EntityFrameworkCore;
+using OfficerAPI.Repositories.Services;
+using OfficerAPI.Repositories.Interface;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,6 +14,7 @@ builder.Services.AddDbContext<AgriConnectDBContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddScoped<AgriConnectDBContext>();
+builder.Services.AddScoped<IOfficerRepository, OfficerRepository>();
 
 var app = builder.Build();
 

@@ -74,7 +74,7 @@ namespace AgriConnect.WebForms
 
                 case "Supplier":
 
-                    apiUrl = "https://localhost:7037/api/Supplier/AddSupplier";
+                    apiUrl = "https://localhost:7032/api/Supplier/AddSupplier";
 
                     registrationData = new
                     {

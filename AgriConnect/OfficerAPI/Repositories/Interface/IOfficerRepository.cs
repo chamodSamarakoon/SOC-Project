@@ -5,7 +5,7 @@ namespace OfficerAPI.Repositories.Interface
 {
     public interface IOfficerRepository
     {
-        List<Officer> GetOfficerDetails();
+        Officer? GetOfficerDetails(string officerNic, string plainPassword);
         string AddOfficer(OfficerDto officers);
         string UpdateOfficer(OfficerUpdateDto officers);
     }

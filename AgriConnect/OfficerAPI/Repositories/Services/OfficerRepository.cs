@@ -15,9 +15,28 @@ namespace OfficerAPI.Repositories.Services
             _context = context;
         }
 
-        public List<Officer> GetOfficerDetails()
+        public Officer? GetOfficerDetails(string officerNic, string plainPassword)
         {
-            return _context.OfficerDetails.ToList();
+            var officer = _context.OfficerDetails.FirstOrDefault(o => o.OfficerNIC == officerNic);
+            if (officer == null || string.IsNullOrEmpty(officer.OfficerPassword))
+            {
+                return null;
+            }
+
+            var result = _passwordHasher.VerifyHashedPassword(officer, officer.OfficerPassword, plainPassword);
+
+            if (result == PasswordVerificationResult.Failed)
+            {
+                return null;
+            }
+
+            if (result == PasswordVerificationResult.SuccessRehashNeeded)
+            {
+                officer.OfficerPassword = _passwordHasher.HashPassword(officer, plainPassword);
+                _context.SaveChanges();
+            }
+
+            return officer;
         }
 
         public string AddOfficer(OfficerDto officers)

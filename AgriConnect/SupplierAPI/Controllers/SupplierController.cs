@@ -16,10 +16,15 @@ namespace AgriConnect.Controllers
         }
 
         [HttpGet("GetSupplierDetails")]
-        public IActionResult GetSupplierDetails()
+        public IActionResult GetSupplierDetails([FromBody] SupplierDto loginDto)
         {
-            var supplierDetails = _SupplierRepository.GetSupplierDetails();
-            return Ok(supplierDetails);
+            var supplier = _SupplierRepository.GetSupplierDetails(loginDto.SupplierNIC.Trim(), loginDto.SupplierPassword);
+            if (supplier == null)
+            {
+                return Unauthorized("Invalid NIC or Password.");
+            }
+
+            return Ok(supplier);
         }
 
         [HttpPost("AddSupplier")]
