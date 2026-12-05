@@ -121,7 +121,6 @@
     <Content Include="Content\bootstrap.rtl.css" />
     <Content Include="Content\bootstrap.rtl.min.css" />
     <Content Include="Content\Site.css" />
-    <Content Include="CropListing.aspx" />
     <Content Include="Default.aspx" />
     <Content Include="FarmerDashbord.aspx" />
     <Content Include="favicon.ico" />
@@ -215,13 +214,6 @@
     </Compile>
     <Compile Include="Contact.aspx.designer.cs">
       <DependentUpon>Contact.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="CropListing.aspx.cs">
-      <DependentUpon>CropListing.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="CropListing.aspx.designer.cs">
-      <DependentUpon>CropListing.aspx</DependentUpon>
     </Compile>
     <Compile Include="Default.aspx.cs">
       <DependentUpon>Default.aspx</DependentUpon>
