@@ -43,21 +43,37 @@ namespace AgriConnect.WebForms
         {
             try
             {
-                string solutionDir = Directory.GetParent(Server.MapPath("~")).FullName;
-                string exePath = Path.Combine(solutionDir, @"AgriConnect.Desktop\bin\Debug\AgriConnect.Desktop.exe");
+                string targetFile = ResolveDesktopTargetPath();
 
-                if (!File.Exists(exePath))
+                if (string.IsNullOrEmpty(targetFile))
                 {
-                    lblLoginMessage.Text = "Desktop app not found. Please build AgriConnect.Desktop first.";
+                    lblLoginMessage.Text = "AgriConnect.Desktop build output was not found. Please rebuild AgriConnect.Desktop.";
                     return;
                 }
 
-                ProcessStartInfo startInfo = new ProcessStartInfo
+                ProcessStartInfo startInfo;
+
+                if (targetFile.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
                 {
-                    FileName = exePath,
-                    Arguments = formArgument,
-                    WorkingDirectory = Path.GetDirectoryName(exePath)
-                };
+                    startInfo = new ProcessStartInfo
+                    {
+                        FileName = targetFile,
+                        Arguments = formArgument,
+                        WorkingDirectory = Path.GetDirectoryName(targetFile),
+                        UseShellExecute = true
+                    };
+                }
+                else
+                {
+                    startInfo = new ProcessStartInfo
+                    {
+                        FileName = "dotnet",
+                        Arguments = $"\"{targetFile}\" {formArgument}",
+                        WorkingDirectory = Path.GetDirectoryName(targetFile),
+                        UseShellExecute = false,
+                        CreateNoWindow = true
+                    };
+                }
 
                 Process.Start(startInfo);
             }
@@ -65,6 +81,37 @@ namespace AgriConnect.WebForms
             {
                 lblLoginMessage.Text = "Error opening Desktop form: " + Server.HtmlEncode(ex.Message);
             }
+        }
+
+        private string ResolveDesktopTargetPath()
+        {
+            DirectoryInfo dir = new DirectoryInfo(Server.MapPath("~"));
+
+            for (int level = 0; level < 5 && dir != null; level++)
+            {
+                string desktopBin = Path.Combine(dir.FullName, "AgriConnect.Desktop", "bin");
+                if (Directory.Exists(desktopBin))
+                {
+                    string[] exeMatches = Directory.GetFiles(desktopBin, "AgriConnect.Desktop.exe", SearchOption.AllDirectories);
+                    if (exeMatches.Length > 0)
+                    {
+                        return exeMatches[0];
+                    }
+
+                    string[] dllMatches = Directory.GetFiles(desktopBin, "AgriConnect.Desktop.dll", SearchOption.AllDirectories);
+                    foreach (string dll in dllMatches)
+                    {
+                        if (!dll.Contains(@"\ref\"))
+                        {
+                            return dll;
+                        }
+                    }
+                }
+
+                dir = dir.Parent;
+            }
+
+            return null;
         }
 
         private async Task LoginUserAsync()
