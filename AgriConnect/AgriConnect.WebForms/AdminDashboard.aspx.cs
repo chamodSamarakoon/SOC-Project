@@ -19,6 +19,21 @@ namespace AgriConnect.WebForms
             }
         }
 
+        protected void btnProfile_Click(object sender, EventArgs e)
+        {
+            Session["SavedRole"] = "Admin";
+            Response.Redirect("Profile.aspx", false);
+            Context.ApplicationInstance.CompleteRequest();
+        }
+
+        protected void btnLogout_Click(object sender, EventArgs e)
+        {
+            Session.Clear();
+            Session.Abandon();
+            Response.Redirect("Login.aspx", false);
+            Context.ApplicationInstance.CompleteRequest();
+        }
+
         private void LoadDashboard()
         {
             // TODO: Replace with real database/API counts later.

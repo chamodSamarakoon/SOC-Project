@@ -34,6 +34,13 @@ namespace AgriConnect.WebForms
             }
         }
 
+        protected void btnProfile_Click(object sender, EventArgs e)
+        {
+            Session["SavedRole"] = "Officer";
+            Response.Redirect("Profile.aspx", false);
+            Context.ApplicationInstance.CompleteRequest();
+        }
+
         // Load Officer Details
         private void LoadOfficerDetails()
         {

@@ -148,6 +148,21 @@
             margin-top: 25px;
         }
 
+        .profile-btn {
+    background-color: #174d32;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 18px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-right: 8px;
+}
+.profile-btn:hover {
+    background-color: #66856d;
+}
+
         @media(max-width:600px) {
             .dashboard-container {
                 padding: 18px;
@@ -180,7 +195,18 @@
                 CssClass="logout-btn"
                 CausesValidation="false"
                 OnClick="btnLogout_Click" />
+
+
         </div>
+        <div>
+    <asp:Button ID="btnProfile" runat="server" Text="Profile" CssClass="register-btn"
+        style="width: auto; padding: 8px 18px; background-color: #174d32; margin-right: 8px;"
+        CausesValidation="false" OnClick="btnProfile_Click" />
+
+    <asp:Button ID="Button1" runat="server" Text="Logout" CssClass="register-btn"
+        style="width: auto; padding: 8px 18px; background-color: #c0392b;"
+        CausesValidation="false" OnClick="btnLogout_Click" />
+</div
 
         <hr />
 

@@ -25,6 +25,13 @@ namespace AgriConnect.WebForms
             }
         }
 
+        protected void btnProfile_Click(object sender, EventArgs e)
+        {
+            Session["SavedRole"] = "Farmer";
+            Response.Redirect("Profile.aspx", false);
+            Context.ApplicationInstance.CompleteRequest();
+        }
+
         protected void btnSubmitRequest_Click(object sender, EventArgs e)
         {
             string item = txtItemName.Text.Trim();

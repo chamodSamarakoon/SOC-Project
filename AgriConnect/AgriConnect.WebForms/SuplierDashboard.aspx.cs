@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Web;
 using System.Web.UI;
@@ -12,17 +14,21 @@ namespace AgriConnect.WebForms
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-            //if (Session["SavedNIC"] == null)
-            //{
-            //    Response.Redirect("Login.aspx");
-            //    return;
-            //}
+            if (!IsPostBack)
+            {
+                if (Session["SavedNIC"] != null)
+                {
+                    lblSupplierEmail.Text = Session["SavedNIC"].ToString();
+                }
+                BindGrids();
+            }
+        }
 
-            //if (!IsPostBack)
-            //{
-            //    lblSupplierEmail.Text = Session["SavedNIC"].ToString();
-            //    BindGrids();
-            //}
+        protected void btnProfile_Click(object sender, EventArgs e)
+        {
+            Session["SavedRole"] = "Supplier";
+            Response.Redirect("Profile.aspx", false);
+            Context.ApplicationInstance.CompleteRequest();
         }
 
         protected void btnSubmitQuote_Click(object sender, EventArgs e)
@@ -38,8 +44,12 @@ namespace AgriConnect.WebForms
                 return;
             }
 
+            string supplierId = Session["SavedEmail"]?.ToString()
+                ?? Session["SavedNIC"]?.ToString()
+                ?? "Supplier";
+
             DataTable dt = GetQuotationsTable();
-            dt.Rows.Add(Session["SavedEmail"].ToString(), item, "LKR " + price, deliveryDate, "Submitted");
+            dt.Rows.Add(supplierId, item, "LKR " + price, deliveryDate, "Submitted");
             Session["SupplierQuotations"] = dt;
 
             lblQuoteStatus.ForeColor = System.Drawing.Color.Green;
@@ -81,19 +91,56 @@ namespace AgriConnect.WebForms
         protected void btnLogout_Click(object sender, EventArgs e)
         {
             Session.Clear();
-            Response.Redirect("Login.aspx");
+            Response.Redirect("Login.aspx", false);
+            Context.ApplicationInstance.CompleteRequest();
         }
 
-        protected void gvAllRequests_SelectedIndexChanged(object sender, EventArgs e)
+        protected void btnViewCropListing_Click(object sender, EventArgs e)
         {
+            OpenDesktopApp("croplisting");
+        }
 
+        protected void btnManageInventory_Click(object sender, EventArgs e)
+        {
+            OpenDesktopApp("inventory");
+        }
+
+        private void OpenDesktopApp(string formName)
+        {
+            try
+            {
+                string solutionFolder = Directory.GetParent(Server.MapPath("~")).FullName;
+                string[] files = Directory.GetFiles(solutionFolder, "AgriConnect.Desktop.exe", SearchOption.AllDirectories);
+
+                string exePath = null;
+                foreach (string f in files)
+                {
+                    if (!f.Contains(@"\obj\"))
+                    {
+                        exePath = f;
+                        break;
+                    }
+                }
+
+                if (exePath == null)
+                {
+                    lblQuoteStatus.ForeColor = System.Drawing.Color.Red;
+                    lblQuoteStatus.Text = "AgriConnect.Desktop build karala naha.";
+                    return;
+                }
+
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = exePath,
+                    Arguments = formName,
+                    WorkingDirectory = Path.GetDirectoryName(exePath)
+                });
+            }
+            catch (Exception ex)
+            {
+                lblQuoteStatus.ForeColor = System.Drawing.Color.Red;
+                lblQuoteStatus.Text = "Error: " + ex.Message;
+            }
         }
     }
 }
-        
-
-        
-        
-
-        
-    

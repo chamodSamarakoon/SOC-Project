@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Diagnostics;
+using System.IO;
 using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
@@ -30,6 +32,39 @@ namespace AgriConnect.WebForms
                 return;
 
             RegisterAsyncTask(new PageAsyncTask(LoginUserAsync));
+        }
+
+        protected void btnLoginAsBuyer_Click(object sender, EventArgs e)
+        {
+            LaunchDesktopForm("croplisting");
+        }
+
+        private void LaunchDesktopForm(string formArgument)
+        {
+            try
+            {
+                string solutionDir = Directory.GetParent(Server.MapPath("~")).FullName;
+                string exePath = Path.Combine(solutionDir, @"AgriConnect.Desktop\bin\Debug\AgriConnect.Desktop.exe");
+
+                if (!File.Exists(exePath))
+                {
+                    lblLoginMessage.Text = "Desktop app not found. Please build AgriConnect.Desktop first.";
+                    return;
+                }
+
+                ProcessStartInfo startInfo = new ProcessStartInfo
+                {
+                    FileName = exePath,
+                    Arguments = formArgument,
+                    WorkingDirectory = Path.GetDirectoryName(exePath)
+                };
+
+                Process.Start(startInfo);
+            }
+            catch (Exception ex)
+            {
+                lblLoginMessage.Text = "Error opening Desktop form: " + Server.HtmlEncode(ex.Message);
+            }
         }
 
         private async Task LoginUserAsync()

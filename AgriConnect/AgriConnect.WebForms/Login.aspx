@@ -73,6 +73,22 @@
         .register-btn:hover {
             background-color: #66856d;
         }
+        .buyer-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: #eaf5ee;
+            color: #174d32;
+            border: 1.5px solid #174d32;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .buyer-btn:hover {
+            background-color: #174d32;
+            color: white;
+        }
         .error-message {
             color: red;
             font-size: 12px;
@@ -160,6 +176,12 @@
                 CausesValidation="true"
                 ValidationGroup="LoginGroup"
                 OnClick="btnLogin_Click" />
+
+            <asp:Button ID="btnLoginAsBuyer" runat="server"
+                Text="Login as a Buyer"
+                CssClass="buyer-btn"
+                CausesValidation="false"
+                OnClick="btnLoginAsBuyer_Click" />
 
             <div style="margin-top: 15px; text-align: center;">
                 Don't have an account? <a href="RegistrationUI.aspx">Register here</a>
