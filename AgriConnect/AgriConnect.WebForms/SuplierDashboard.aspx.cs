@@ -109,38 +109,77 @@ namespace AgriConnect.WebForms
         {
             try
             {
-                string solutionFolder = Directory.GetParent(Server.MapPath("~")).FullName;
-                string[] files = Directory.GetFiles(solutionFolder, "AgriConnect.Desktop.exe", SearchOption.AllDirectories);
+                string targetFile = ResolveDesktopTargetPath();
 
-                string exePath = null;
-                foreach (string f in files)
-                {
-                    if (!f.Contains(@"\obj\"))
-                    {
-                        exePath = f;
-                        break;
-                    }
-                }
-
-                if (exePath == null)
+                if (string.IsNullOrEmpty(targetFile))
                 {
                     lblQuoteStatus.ForeColor = System.Drawing.Color.Red;
-                    lblQuoteStatus.Text = "AgriConnect.Desktop build karala naha.";
+                    lblQuoteStatus.Text = "AgriConnect.Desktop build output was not found. Please rebuild AgriConnect.Desktop.";
                     return;
                 }
 
-                Process.Start(new ProcessStartInfo
+                ProcessStartInfo startInfo;
+
+                if (targetFile.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
                 {
-                    FileName = exePath,
-                    Arguments = formName,
-                    WorkingDirectory = Path.GetDirectoryName(exePath)
-                });
+                    startInfo = new ProcessStartInfo
+                    {
+                        FileName = targetFile,
+                        Arguments = formName,
+                        WorkingDirectory = Path.GetDirectoryName(targetFile),
+                        UseShellExecute = true
+                    };
+                }
+                else
+                {
+                    startInfo = new ProcessStartInfo
+                    {
+                        FileName = "dotnet",
+                        Arguments = $"\"{targetFile}\" {formName}",
+                        WorkingDirectory = Path.GetDirectoryName(targetFile),
+                        UseShellExecute = false,
+                        CreateNoWindow = true
+                    };
+                }
+
+                Process.Start(startInfo);
             }
             catch (Exception ex)
             {
                 lblQuoteStatus.ForeColor = System.Drawing.Color.Red;
                 lblQuoteStatus.Text = "Error: " + ex.Message;
             }
+        }
+
+        private string ResolveDesktopTargetPath()
+        {
+            DirectoryInfo dir = new DirectoryInfo(Server.MapPath("~"));
+
+            for (int level = 0; level < 5 && dir != null; level++)
+            {
+                string desktopBin = Path.Combine(dir.FullName, "AgriConnect.Desktop", "bin");
+                if (Directory.Exists(desktopBin))
+                {
+                    string[] exeMatches = Directory.GetFiles(desktopBin, "AgriConnect.Desktop.exe", SearchOption.AllDirectories);
+                    if (exeMatches.Length > 0)
+                    {
+                        return exeMatches[0];
+                    }
+
+                    string[] dllMatches = Directory.GetFiles(desktopBin, "AgriConnect.Desktop.dll", SearchOption.AllDirectories);
+                    foreach (string dll in dllMatches)
+                    {
+                        if (!dll.Contains(@"\ref\"))
+                        {
+                            return dll;
+                        }
+                    }
+                }
+
+                dir = dir.Parent;
+            }
+
+            return null;
         }
     }
 }
