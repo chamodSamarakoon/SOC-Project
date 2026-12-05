@@ -4,300 +4,243 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head runat="server">
     <title>AgriConnect Officer Dashboard</title>
-
     <style>
         body {
             background-color: #f4f1e8;
-            font-family: Arial;
+            font-family: Arial, sans-serif;
             margin: 0;
-            padding: 20px;
+            padding: 30px 15px;
+            color: #263b2e;
         }
 
         .dashboard-container {
-            max-width: 1000px;
-            margin: 35px auto;
+            max-width: 960px;
+            margin: 0 auto;
+            background-color: #ffffff;
             padding: 30px;
-            background-color: white;
-            border-radius: 12px;
+            border-radius: 14px;
             border: 1px solid #e0e0d5;
-            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
         }
 
-        .header {
+        .topbar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 15px;
+            border-bottom: 1px solid #e6ebe6;
+            padding-bottom: 18px;
+            margin-bottom: 24px;
         }
 
-        h1 {
+        .topbar h1 {
             color: #174d32;
-            text-align: center;
-            font-size: 30px;
-            margin-bottom: 10px;
+            font-size: 28px;
+            margin: 0 0 6px 0;
         }
 
-        h2 {
+        .topbar p {
             color: #66856d;
-            text-align: center;
-            font-size: 22px;
-        }
-
-        h3 {
-            color: #174d32;
-            margin-top: 25px;
-        }
-
-        .profile-box {
-            background-color: #f0f7ef;
-            padding: 20px;
-            border-radius: 10px;
-            border: 1px solid #d6e7d5;
-            margin-top: 20px;
-        }
-
-        .form-group {
-            margin-bottom: 16px;
-        }
-
-        .form-group label {
-            display: block;
-            color: #174d32;
+            font-size: 16px;
+            margin: 0;
             font-weight: bold;
-            margin-bottom: 7px;
         }
 
-        .form-control {
-            width: 100%;
-            padding: 11px;
-            border: 1px solid #cbd8cc;
-            border-radius: 6px;
-            font-size: 14px;
-            box-sizing: border-box;
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
         }
 
-        .readonly-field {
-            background-color: #edf2ed;
-            color: #174d32;
-            font-weight: 500;
-        }
-
-        .register-btn {
-            padding: 11px 20px;
+        .btn-profile {
             background-color: #174d32;
-            color: white;
+            color: #ffffff;
             border: none;
             border-radius: 6px;
+            padding: 9px 18px;
             font-size: 14px;
             font-weight: bold;
             cursor: pointer;
         }
 
-        .register-btn:hover {
-            background-color: #286b48;
+        .btn-profile:hover {
+            background-color: #286443;
         }
 
-        .logout-btn {
+        .btn-logout {
             background-color: #c0392b;
-            padding: 10px 18px;
-            color: white;
+            color: #ffffff;
             border: none;
             border-radius: 6px;
+            padding: 9px 18px;
+            font-size: 14px;
+            font-weight: bold;
             cursor: pointer;
         }
 
-        .message {
+        .btn-logout:hover {
+            background-color: #a93226;
+        }
+
+        .status-banner {
             display: block;
-            margin-top: 15px;
+            margin-bottom: 18px;
             font-weight: bold;
-        }
-
-        .table-wrapper {
-            overflow-x: auto;
-            margin-top: 15px;
-        }
-
-        .farmer-table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 650px;
-        }
-
-        .farmer-table th {
-            background-color: #174d32;
-            color: white;
-            padding: 12px;
-            text-align: left;
-        }
-
-        .farmer-table td {
-            padding: 12px;
-            border: 1px solid #d6e7d5;
-        }
-
-        .farmer-table tr:nth-child(even) {
-            background-color: #f0f7ef;
-        }
-
-        .farmer-table input {
-            max-width: 150px;
-            padding: 7px;
+            font-size: 14px;
         }
 
         .section-box {
-            margin-top: 25px;
+            margin-bottom: 32px;
         }
 
-        .profile-btn {
-    background-color: #174d32;
-    color: white;
-    border: none;
-    border-radius: 6px;
-    padding: 8px 18px;
-    font-size: 14px;
-    font-weight: bold;
-    cursor: pointer;
-    margin-right: 8px;
-}
-.profile-btn:hover {
-    background-color: #66856d;
-}
+        .section-box h2 {
+            color: #174d32;
+            font-size: 20px;
+            margin: 0 0 6px 0;
+        }
 
-        @media(max-width:600px) {
-            .dashboard-container {
-                padding: 18px;
-            }
+        .section-desc {
+            color: #66856d;
+            font-size: 13px;
+            margin: 0 0 14px 0;
+        }
 
-            .header {
-                flex-direction: column;
-            }
+        .grid-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #ffffff;
+        }
 
-            h1 {
-                font-size: 24px;
-            }
+        .grid-table th {
+            background-color: #174d32;
+            color: #ffffff;
+            padding: 12px 14px;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        .grid-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid #e4eee7;
+            font-size: 14px;
+        }
+
+        .grid-table tr:hover td {
+            background-color: #f7fbf7;
+        }
+
+        .btn-approve {
+            background-color: #1e8449;
+            color: #ffffff;
+            border: none;
+            border-radius: 5px;
+            padding: 6px 12px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-right: 6px;
+        }
+
+        .btn-approve:hover {
+            background-color: #196f3d;
+        }
+
+        .btn-decline {
+            background-color: #c0392b;
+            color: #ffffff;
+            border: none;
+            border-radius: 5px;
+            padding: 6px 12px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-decline:hover {
+            background-color: #a93226;
         }
     </style>
 </head>
-
 <body>
-<form id="form1" runat="server">
+    <form id="form1" runat="server">
+        <div class="dashboard-container">
 
-    <div class="dashboard-container">
+            <!-- HEADER -->
+            <div class="topbar">
+                <div>
+                    <h1>AgriConnect</h1>
+                    <p>Officer Dashboard</p>
+                </div>
 
-        <div class="header">
-            <div>
-                <h1>AgriConnect</h1>
-                <h2>Officer Dashboard</h2>
+                <div class="nav-buttons">
+                    <asp:Button ID="btnProfile" runat="server" Text="Profile"
+                        CssClass="btn-profile" CausesValidation="false"
+                        OnClick="btnProfile_Click" />
+                    <asp:Button ID="btnLogout" runat="server" Text="Logout"
+                        CssClass="btn-logout" CausesValidation="false"
+                        OnClick="btnLogout_Click" />
+                </div>
             </div>
 
-            <asp:Button ID="btnLogout" runat="server"
-                Text="Logout"
-                CssClass="logout-btn"
-                CausesValidation="false"
-                OnClick="btnLogout_Click" />
+            <asp:Label ID="lblStatusMessage" runat="server" CssClass="status-banner"></asp:Label>
 
+            <!-- 1. SUPPLIER MANAGEMENT -->
+            <div class="section-box">
+                <h2>Supplier Management</h2>
+                <p class="section-desc">Review supplier registrations and approve or decline supplier accounts.</p>
 
-        </div>
-        <div>
-    <asp:Button ID="btnProfile" runat="server" Text="Profile" CssClass="register-btn"
-        style="width: auto; padding: 8px 18px; background-color: #174d32; margin-right: 8px;"
-        CausesValidation="false" OnClick="btnProfile_Click" />
-
-    <asp:Button ID="Button1" runat="server" Text="Logout" CssClass="register-btn"
-        style="width: auto; padding: 8px 18px; background-color: #c0392b;"
-        CausesValidation="false" OnClick="btnLogout_Click" />
-</div
-
-        <hr />
-
-        <h3>Officer Profile Details</h3>
-
-        <div class="profile-box">
-
-            <div class="form-group">
-                <label>Officer ID</label>
-                <asp:TextBox ID="txtOfficerID" runat="server"
-                    CssClass="form-control readonly-field"
-                    ReadOnly="true"></asp:TextBox>
-            </div>
-
-            <div class="form-group">
-                <label>Officer Name</label>
-                <asp:TextBox ID="txtOfficerName" runat="server"
-                    CssClass="form-control readonly-field"
-                    ReadOnly="true"></asp:TextBox>
-            </div>
-
-            <div class="form-group">
-                <label>Role</label>
-                <asp:TextBox ID="txtOfficerRole" runat="server"
-                    CssClass="form-control readonly-field"
-                    ReadOnly="true"></asp:TextBox>
-            </div>
-
-            <asp:Label ID="lblOfficerMessage" runat="server"
-                CssClass="message"></asp:Label>
-
-        </div>
-
-        <div class="section-box">
-
-            <h3>Farmer Management</h3>
-
-            <p style="color:#66856d;">
-                View and update farmer information.
-            </p>
-
-            <div class="table-wrapper">
-
-                <asp:GridView ID="gvFarmers" runat="server"
-                    AutoGenerateColumns="False"
-                    DataKeyNames="FarmerID"
-                    CssClass="farmer-table"
-                    OnRowEditing="gvFarmers_RowEditing"
-                    OnRowCancelingEdit="gvFarmers_RowCancelingEdit"
-                    OnRowUpdating="gvFarmers_RowUpdating"
-                    EmptyDataText="No farmer records found." OnSelectedIndexChanged="gvFarmers_SelectedIndexChanged">
-
+                <asp:GridView ID="gvSuppliers" runat="server" CssClass="grid-table"
+                    AutoGenerateColumns="false" DataKeyNames="SupplierID"
+                    OnRowCommand="gvSuppliers_RowCommand">
                     <Columns>
-
-                        <asp:BoundField
-                            DataField="FarmerID"
-                            HeaderText="Farmer ID"
-                            ReadOnly="true" />
-
-                        <asp:BoundField
-                            DataField="FarmerNIC"
-                            HeaderText="NIC"
-                            ReadOnly="true" />
-
-                        <asp:BoundField
-                            DataField="Farmername"
-                            HeaderText="Farmer Name" />
-
-                        <asp:BoundField
-                            DataField="FarmerPhoneNo"
-                            HeaderText="Phone Number" />
-
-                        <asp:CommandField
-                            ShowEditButton="true"
-                            EditText="Edit"
-                            UpdateText="Save"
-                            CancelText="Cancel" />
-
+                        <asp:BoundField DataField="SupplierID" HeaderText="Supplier ID" />
+                        <asp:BoundField DataField="NIC" HeaderText="NIC" />
+                        <asp:BoundField DataField="SupplierName" HeaderText="Supplier Name" />
+                        <asp:BoundField DataField="Category" HeaderText="Category" />
+                        <asp:BoundField DataField="PhoneNo" HeaderText="Phone Number" />
+                        <asp:BoundField DataField="Status" HeaderText="Status" />
+                        <asp:TemplateField HeaderText="Action">
+                            <ItemTemplate>
+                                <asp:Button ID="btnApproveSupplier" runat="server" Text="Approve"
+                                    CssClass="btn-approve" CommandName="ApproveSupplier"
+                                    CommandArgument='<%# Eval("SupplierID") %>' CausesValidation="false" />
+                                <asp:Button ID="btnDeclineSupplier" runat="server" Text="Decline"
+                                    CssClass="btn-decline" CommandName="DeclineSupplier"
+                                    CommandArgument='<%# Eval("SupplierID") %>' CausesValidation="false" />
+                            </ItemTemplate>
+                        </asp:TemplateField>
                     </Columns>
-
                 </asp:GridView>
-
             </div>
 
-            <asp:Label ID="lblFarmerMessage" runat="server"
-                CssClass="message"></asp:Label>
+            <!-- 2. QUOTATION MANAGEMENT -->
+            <div class="section-box">
+                <h2>Quotation Management</h2>
+                <p class="section-desc">Review submitted supplier quotations and approve or decline them.</p>
+
+                <asp:GridView ID="gvQuotations" runat="server" CssClass="grid-table"
+                    AutoGenerateColumns="false" DataKeyNames="QuotationID"
+                    OnRowCommand="gvQuotations_RowCommand">
+                    <Columns>
+                        <asp:BoundField DataField="QuotationID" HeaderText="Quotation ID" />
+                        <asp:BoundField DataField="SupplierName" HeaderText="Supplier" />
+                        <asp:BoundField DataField="Item" HeaderText="Item" />
+                        <asp:BoundField DataField="QuotedPrice" HeaderText="Quoted Price (LKR)" />
+                        <asp:BoundField DataField="DeliveryDate" HeaderText="Delivery Date" />
+                        <asp:BoundField DataField="Status" HeaderText="Status" />
+                        <asp:TemplateField HeaderText="Action">
+                            <ItemTemplate>
+                                <asp:Button ID="btnApproveQuotation" runat="server" Text="Approve"
+                                    CssClass="btn-approve" CommandName="ApproveQuotation"
+                                    CommandArgument='<%# Eval("QuotationID") %>' CausesValidation="false" />
+                                <asp:Button ID="btnDeclineQuotation" runat="server" Text="Decline"
+                                    CssClass="btn-decline" CommandName="DeclineQuotation"
+                                    CommandArgument='<%# Eval("QuotationID") %>' CausesValidation="false" />
+                            </ItemTemplate>
+                        </asp:TemplateField>
+                    </Columns>
+                </asp:GridView>
+            </div>
 
         </div>
-
-    </div>
-
-</form>
+    </form>
 </body>
 </html>
