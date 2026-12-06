@@ -112,6 +112,23 @@
             font-size: 12px;
             margin-top: 5px;
         }
+        .back-btn {
+    width: 100%;
+    padding: 11px;
+    background-color: #eaf5ee;
+    color: #174d32;
+    border: 1.5px solid #174d32;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.back-btn:hover {
+    background-color: #174d32;
+    color: #ffffff;
+}
     </style>
 </head>
 
@@ -208,6 +225,12 @@
                 Text="Update Profile"
                 CssClass="update-btn"
                 OnClick="btnUpdate_Click" />
+
+            <asp:Button ID="btnBackToDashboard" runat="server"
+     Text="← Back to Dashboard"
+    CssClass="back-btn"
+    CausesValidation="false"
+    OnClick="btnBackToDashboard_Click" />
 
         </div>
 

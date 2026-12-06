@@ -240,6 +240,38 @@ namespace AgriConnect.WebForms
             RegisterAsyncTask(new PageAsyncTask(UpdateProfileAsync));
         }
 
+        protected void btnBackToDashboard_Click(object sender, EventArgs e)
+        {
+            string role = GetCurrentRole().Trim();
+            string dashboardUrl;
+
+            switch (role.ToLower())
+            {
+                case "admin":
+                    dashboardUrl = "AdminDashboard.aspx";
+                    break;
+
+                case "supplier":
+                    dashboardUrl = "SuplierDashboard.aspx";
+                    break;
+
+                case "officer":
+                    dashboardUrl = "OfficerDashborad.aspx";
+                    break;
+
+                case "farmer":
+                    dashboardUrl = "FarmerDashbord.aspx";
+                    break;
+
+                default:
+                    dashboardUrl = "Login.aspx";
+                    break;
+            }
+
+            Response.Redirect(dashboardUrl, false);
+            Context.ApplicationInstance.CompleteRequest();
+        }
+
         private async Task UpdateProfileAsync()
         {
             await Task.Yield();

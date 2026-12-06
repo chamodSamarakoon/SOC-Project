@@ -157,6 +157,16 @@
         .btn-decline:hover {
             background-color: #a93226;
         }
+        .grid-table td:last-child,
+        .grid-table th:last-child {
+        white-space: nowrap;
+         }
+
+.grid-table td:last-child .btn-approve,
+.grid-table td:last-child .btn-decline {
+    display: inline-block;
+    margin-bottom: 0;
+}
     </style>
 </head>
 <body>
