@@ -184,17 +184,6 @@
                 </asp:TextBox>
             </div>
 
-            <asp:Panel ID="pnlCategory" runat="server"
-                Visible="false">
-                <div class="form-group">
-                    <label>Supplier Category</label>
-                    <asp:TextBox ID="txtCategory" runat="server"
-                        CssClass="form-control"
-                        placeholder="Enter your category">
-                    </asp:TextBox>
-                </div>
-            </asp:Panel>
-
             <div class="form-group">
                 <label>New Password</label>
                 <asp:TextBox ID="txtNewPassword" runat="server"

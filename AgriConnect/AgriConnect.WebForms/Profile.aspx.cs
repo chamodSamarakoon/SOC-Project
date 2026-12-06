@@ -93,7 +93,6 @@ namespace AgriConnect.WebForms
 
             txtRole.Text = role;
             txtNIC.Text = nic;
-            pnlCategory.Visible = role.Equals("Supplier", StringComparison.OrdinalIgnoreCase);
             lblProfileMessage.Text = string.Empty;
 
             switch (role.Trim().ToLower())
@@ -102,7 +101,6 @@ namespace AgriConnect.WebForms
                     txtID.Text = Session["SavedID"] != null ? Session["SavedID"].ToString() : "3001";
                     txtFullName.Text = Session["SavedName"] != null ? Session["SavedName"].ToString() : "GreenSeed Supplies";
                     txtPhoneNo.Text = Session["SavedPhone"] != null ? Session["SavedPhone"].ToString() : "0759988776";
-                    txtCategory.Text = "Fertilizer & Seeds";
                     break;
 
                 case "officer":
@@ -132,7 +130,6 @@ namespace AgriConnect.WebForms
             string role = GetCurrentRole();
 
             txtRole.Text = role;
-            pnlCategory.Visible = role.Equals("Supplier", StringComparison.OrdinalIgnoreCase);
 
             try
             {
@@ -196,7 +193,6 @@ namespace AgriConnect.WebForms
                             txtNIC.Text = user.SupplierNIC;
                             txtFullName.Text = user.SupplierName;
                             txtPhoneNo.Text = user.SupplierPhoneNo;
-                            txtCategory.Text = user.Category;
                             return;
                         }
 
@@ -342,7 +338,6 @@ namespace AgriConnect.WebForms
                         SupplierNIC = txtNIC.Text.Trim(),
                         SupplierName = txtFullName.Text.Trim(),
                         SupplierPhoneNo = txtPhoneNo.Text.Trim(),
-                        Category = txtCategory.Text.Trim(),
                         SupplierPassword = password
                     };
                     break;
