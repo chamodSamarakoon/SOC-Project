@@ -63,9 +63,12 @@ namespace AgriConnect.WebForms
             Context.ApplicationInstance.CompleteRequest();
         }
 
-        private string GetConnectionString()
+        private string GetConnectionString(string name = "Admin_DB")
         {
-            return ConfigurationManager.ConnectionStrings["AgriConnectDB"].ConnectionString;
+            var setting = ConfigurationManager.ConnectionStrings[name];
+            if (setting == null)
+                throw new InvalidOperationException($"Connection string '{name}' was not found in Web.config.");
+            return setting.ConnectionString;
         }
 
         private async Task LoadDashboardAsync()
@@ -73,7 +76,7 @@ namespace AgriConnect.WebForms
             DataTable farmers = await GetFarmersAsync();
             DataTable suppliers = await GetSuppliersAsync();
             DataTable officers = await GetOfficersAsync();
-            DataTable orders = GetDatabaseTable("SELECT * FROM Orders", "Order ID", "Item", "Status");
+            DataTable orders = GetDatabaseTable("Farmer_DB", "SELECT * FROM Orders", "Order ID", "Item", "Status");
 
             lblTotalFarmers.Text = farmers.Rows.Count.ToString();
             lblTotalBuyers.Text = orders.Rows.Count.ToString();
@@ -130,7 +133,7 @@ namespace AgriConnect.WebForms
 
                 case "Buyers":
                     lblSectionTitle.Text = "🛒 Registered Buyers";
-                    gvSectionData.DataSource = GetDatabaseTable("SELECT * FROM Buyers", "ID", "Buyer Name", "Contact");
+                    gvSectionData.DataSource = GetDatabaseTable("Admin_DB", "SELECT * FROM Buyers", "ID", "Buyer Name", "Contact");
                     break;
 
                 case "Suppliers":
@@ -145,17 +148,17 @@ namespace AgriConnect.WebForms
 
                 case "Orders":
                     lblSectionTitle.Text = "📦 System Orders";
-                    gvSectionData.DataSource = GetDatabaseTable("SELECT * FROM Orders", "Order ID", "Item", "Status");
+                    gvSectionData.DataSource = GetDatabaseTable("Farmer_DB", "SELECT * FROM Orders", "Order ID", "Item", "Status");
                     break;
 
                 case "Quotations":
                     lblSectionTitle.Text = "📋 Supplier Quotations";
-                    gvSectionData.DataSource = GetDatabaseTable("SELECT * FROM Quotations", "Quotation ID", "Supplier", "Amount (LKR)");
+                    gvSectionData.DataSource = GetDatabaseTable("Supplier_DB", "SELECT * FROM Quotations", "Quotation ID", "Supplier", "Amount (LKR)");
                     break;
 
                 case "Requests":
                     lblSectionTitle.Text = "📨 Supply Requests";
-                    gvSectionData.DataSource = GetDatabaseTable("SELECT * FROM SupplyRequests", "Request ID", "Requested By", "Details");
+                    gvSectionData.DataSource = GetDatabaseTable("Admin_DB", "SELECT * FROM SupplyRequests", "Request ID", "Requested By", "Details");
                     break;
 
                 case "AuditLog":
@@ -302,7 +305,7 @@ namespace AgriConnect.WebForms
 
             try
             {
-                HttpResponseMessage response = await client.GetAsync("https://localhost:7184/api/Farmer/GetAllFarmers");
+                HttpResponseMessage response = await client.GetAsync("https://localhost:7184/api/Farmer/GetFarmerDetails");
                 if (response.IsSuccessStatusCode)
                 {
                     string json = await response.Content.ReadAsStringAsync();
@@ -321,7 +324,13 @@ namespace AgriConnect.WebForms
             {
             }
 
-            return GetDatabaseTable("SELECT * FROM Farmers", "ID", "NIC", "Name", "Phone");
+            return GetDatabaseTable("Farmer_DB", "SELECT * FROM FarmerDetails", "ID", "NIC", "Name", "Phone");
+        }
+
+        static AdminDashboard()
+        {
+            System.Net.ServicePointManager.ServerCertificateValidationCallback +=
+                (sender, cert, chain, sslPolicyErrors) => true;
         }
 
         private async Task<DataTable> GetSuppliersAsync()
@@ -334,7 +343,7 @@ namespace AgriConnect.WebForms
 
             try
             {
-                HttpResponseMessage response = await client.GetAsync("https://localhost:7032/api/Supplier/GetAllSuppliers");
+                HttpResponseMessage response = await client.GetAsync("https://localhost:7032/api/Supplier/GetSupplierDetails");
                 if (response.IsSuccessStatusCode)
                 {
                     string json = await response.Content.ReadAsStringAsync();
@@ -353,7 +362,7 @@ namespace AgriConnect.WebForms
             {
             }
 
-            return GetDatabaseTable("SELECT * FROM Suppliers", "ID", "Supplier Name", "NIC", "Phone");
+            return GetDatabaseTable("Supplier_DB", "SELECT * FROM SupplierDetails", "ID", "Supplier Name", "NIC", "Phone");
         }
 
         private async Task<DataTable> GetOfficersAsync()
@@ -366,7 +375,7 @@ namespace AgriConnect.WebForms
 
             try
             {
-                HttpResponseMessage response = await client.GetAsync("https://localhost:7227/api/Officer/GetAllOfficers");
+                HttpResponseMessage response = await client.GetAsync("https://localhost:7227/api/Officer/GetOfficerDetails");
                 if (response.IsSuccessStatusCode)
                 {
                     string json = await response.Content.ReadAsStringAsync();
@@ -385,16 +394,16 @@ namespace AgriConnect.WebForms
             {
             }
 
-            return GetDatabaseTable("SELECT * FROM Officers", "ID", "Officer Name", "NIC", "Phone");
+            return GetDatabaseTable("Officer_DB", "SELECT * FROM OfficerDetails", "ID", "Officer Name", "NIC", "Phone");
         }
 
-        private DataTable GetDatabaseTable(string query, params string[] fallbackColumns)
+        private DataTable GetDatabaseTable(string connectionStringName, string query, params string[] fallbackColumns)
         {
             DataTable dt = new DataTable();
-            string connStr = GetConnectionString();
 
             try
             {
+                string connStr = GetConnectionString(connectionStringName);
                 using (SqlConnection conn = new SqlConnection(connStr))
                 using (SqlDataAdapter da = new SqlDataAdapter(query, conn))
                 {
@@ -402,8 +411,9 @@ namespace AgriConnect.WebForms
                 }
                 return dt;
             }
-            catch
+            catch (Exception ex)
             {
+                Response.Write("<div style='color:red;background:#fee;padding:10px;'>DB Error (" + connectionStringName + " / " + query + "): " + ex.Message + "</div>");
                 foreach (string col in fallbackColumns)
                 {
                     dt.Columns.Add(col);

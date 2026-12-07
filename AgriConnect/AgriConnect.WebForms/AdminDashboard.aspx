@@ -1,4 +1,4 @@
-﻿<%@ Page Language="C#" AutoEventWireup="true" Async="true" CodeBehind="AdminDashboard.aspx.cs" Inherits="AgriConnect.WebForms.AdminDashboard" %>
+﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="AdminDashboard.aspx.cs" Inherits="AgriConnect.WebForms.AdminDashboard" Async="true" %>
 
 <!DOCTYPE html>
 

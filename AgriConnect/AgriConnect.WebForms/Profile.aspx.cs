@@ -29,7 +29,6 @@ namespace AgriConnect.WebForms
             public string SupplierNIC { get; set; }
             public string SupplierName { get; set; }
             public string SupplierPhoneNo { get; set; }
-            public string Category { get; set; }
         }
 
         private class OfficerData
@@ -78,14 +77,25 @@ namespace AgriConnect.WebForms
             return string.Empty;
         }
 
-        private string GetConnectionString()
+        // 2. The GetConnectionString method:
+        private string GetConnectionString(string role)
         {
-            var conn = ConfigurationManager.ConnectionStrings["AgriConnectDB"]
-                ?? ConfigurationManager.ConnectionStrings["Farmer_DBConnection"]
-                ?? ConfigurationManager.ConnectionStrings["DefaultConnection"];
+            string dbName = string.Empty;
+            switch (role.ToLower())
+            {
+                case "farmer": dbName = "Farmer_DB"; break;
+                case "supplier": dbName = "Supplier_DB"; break;
+                case "officer": dbName = "Officer_DB"; break;
+                case "admin": dbName = "Admin_DB"; break;
+            }
+
+            var conn = ConfigurationManager.ConnectionStrings[dbName]
+                       ?? ConfigurationManager.ConnectionStrings[dbName + "Connection"];
 
             return conn != null ? conn.ConnectionString : string.Empty;
         }
+
+
 
         private async Task LoadProfileAsync()
         {
@@ -96,25 +106,26 @@ namespace AgriConnect.WebForms
             txtNIC.Text = nic;
             lblProfileMessage.Text = string.Empty;
 
-            bool loadedFromApi = await TryLoadFromApiAsync(role, nic);
-            if (loadedFromApi)
-                return;
-
-            bool loadedFromDb = TryLoadFromDatabase(role, nic);
-            if (loadedFromDb)
-                return;
-
             if (string.IsNullOrWhiteSpace(nic))
             {
                 ShowMessage("No logged-in user NIC found in session.", true);
+                return;
             }
-            else
-            {
-                ShowMessage("Profile record not found in API or database.", true);
-            }
+
+            string apiError = string.Empty;
+            string dbError = string.Empty;
+
+            bool loadedFromApi = await TryLoadFromApiAsync(role, nic, msg => apiError = msg);
+            if (loadedFromApi) return;
+
+            bool loadedFromDb = TryLoadFromDatabase(role, nic, out dbError);
+            if (loadedFromDb) return;
+
+            ShowMessage($"Profile not found for Role: '{role}', NIC: '{nic}'. API: {apiError} | DB: {dbError}", true);
         }
 
-        private async Task<bool> TryLoadFromApiAsync(string role, string nic)
+
+        private async Task<bool> TryLoadFromApiAsync(string role, string nic, Action<string> onError = null)
         {
             if (string.IsNullOrWhiteSpace(nic))
                 return false;
@@ -206,41 +217,41 @@ namespace AgriConnect.WebForms
                         }
                 }
             }
-            catch
+            catch (Exception ex)
             {
-                // API unavailable -> fallback to database
+                onError?.Invoke(ex.Message);
             }
 
             return false;
         }
 
-        private bool TryLoadFromDatabase(string role, string nic)
+        private bool TryLoadFromDatabase(string role, string nic, out string dbError)
         {
-            string connStr = GetConnectionString();
+            dbError = string.Empty;
+            string connStr = GetConnectionString(role);
             if (string.IsNullOrWhiteSpace(connStr) || string.IsNullOrWhiteSpace(nic))
+            {
+                dbError = "Connection string or NIC is empty.";
                 return false;
+            }
 
             string query = string.Empty;
-
             switch (role.ToLower())
             {
                 case "farmer":
-                    query = "SELECT TOP 1 FarmerID AS ID, FarmerNIC AS NIC, Farmername AS FullName, FarmerPhoneNo AS PhoneNo FROM Farmers WHERE FarmerNIC = @NIC";
+                    query = "SELECT TOP 1 FarmerID AS ID, FarmerNIC AS NIC, Farmername AS FullName, FarmerPhoneNo AS PhoneNo FROM FarmerDetails WHERE LTRIM(RTRIM(FarmerNIC)) = @NIC";
                     break;
-
                 case "supplier":
-                    query = "SELECT TOP 1 SupplierID AS ID, SupplierNIC AS NIC, SupplierName AS FullName, SupplierPhoneNo AS PhoneNo FROM Suppliers WHERE SupplierNIC = @NIC";
+                    query = "SELECT TOP 1 SupplierID AS ID, SupplierNIC AS NIC, SupplierName AS FullName, SupplierPhoneNo AS PhoneNo FROM SupplierDetails WHERE LTRIM(RTRIM(SupplierNIC)) = @NIC";
                     break;
-
                 case "officer":
-                    query = "SELECT TOP 1 OfficerID AS ID, OfficerNIC AS NIC, OfficerName AS FullName, OfficerPhoneNo AS PhoneNo FROM Officers WHERE OfficerNIC = @NIC";
+                    query = "SELECT TOP 1 OfficerID AS ID, OfficerNIC AS NIC, OfficerName AS FullName, OfficerPhoneNo AS PhoneNo FROM OfficerDetails WHERE LTRIM(RTRIM(OfficerNIC)) = @NIC";
                     break;
-
                 case "admin":
-                    query = "SELECT TOP 1 AdminID AS ID, AdminNIC AS NIC, AdminName AS FullName, AdminPhoneNo AS PhoneNo FROM Admins WHERE AdminNIC = @NIC";
+                    query = "SELECT TOP 1 AdminID AS ID, AdminNIC AS NIC, AdminName AS FullName, AdminPhoneNo AS PhoneNo FROM AdminDetails WHERE LTRIM(RTRIM(AdminNIC)) = @NIC";
                     break;
-
                 default:
+                    dbError = "Invalid role: " + role;
                     return false;
             }
 
@@ -249,9 +260,8 @@ namespace AgriConnect.WebForms
                 using (SqlConnection conn = new SqlConnection(connStr))
                 using (SqlCommand cmd = new SqlCommand(query, conn))
                 {
-                    cmd.Parameters.AddWithValue("@NIC", nic);
+                    cmd.Parameters.AddWithValue("@NIC", nic.Trim());
                     conn.Open();
-
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
                         if (reader.Read())
@@ -262,16 +272,21 @@ namespace AgriConnect.WebForms
                             txtPhoneNo.Text = reader["PhoneNo"]?.ToString() ?? string.Empty;
                             return true;
                         }
+                        else
+                        {
+                            dbError = "No matching NIC row in database.";
+                        }
                     }
                 }
             }
-            catch
+            catch (Exception ex)
             {
-                // Table/column names might differ in DB
+                dbError = ex.Message;
             }
 
             return false;
         }
+
 
         protected void btnUpdate_Click(object sender, EventArgs e)
         {
