@@ -201,20 +201,21 @@
                     AutoGenerateColumns="false" DataKeyNames="SupplierID"
                     OnRowCommand="gvSuppliers_RowCommand">
                     <Columns>
-                        <asp:BoundField DataField="SupplierID" HeaderText="Supplier ID" />
+                        <asp:BoundField DataField="RequestID" HeaderText="Request ID" />
                         <asp:BoundField DataField="NIC" HeaderText="NIC" />
                         <asp:BoundField DataField="SupplierName" HeaderText="Supplier Name" />
-                        <asp:BoundField DataField="Category" HeaderText="Category" />
-                        <asp:BoundField DataField="PhoneNo" HeaderText="Phone Number" />
+                        <asp:BoundField DataField="Quation" HeaderText="Quation" />
+                        <asp:BoundField DataField="Location" HeaderText="Location" />
+                        <asp:BoundField DataField="RequestDate" HeaderText="RequestDate" />
                         <asp:BoundField DataField="Status" HeaderText="Status" />
                         <asp:TemplateField HeaderText="Action">
                             <ItemTemplate>
                                 <asp:Button ID="btnApproveSupplier" runat="server" Text="Approve"
                                     CssClass="btn-approve" CommandName="ApproveSupplier"
-                                    CommandArgument='<%# Eval("SupplierID") %>' CausesValidation="false" />
+                                    CommandArgument='<%# Eval("RequestID") %>' CausesValidation="false" />
                                 <asp:Button ID="btnDeclineSupplier" runat="server" Text="Decline"
                                     CssClass="btn-decline" CommandName="DeclineSupplier"
-                                    CommandArgument='<%# Eval("SupplierID") %>' CausesValidation="false" />
+                                    CommandArgument='<%# Eval("RequestID") %>' CausesValidation="false" />
                             </ItemTemplate>
                         </asp:TemplateField>
                     </Columns>

@@ -15,11 +15,13 @@ namespace AgriConnect.WebForms
 
         private class SupplierApiItem
         {
-            public int SupplierID { get; set; }
+            public int RequestID { get; set; }
             public string SupplierNIC { get; set; }
             public string SupplierName { get; set; }
-            public string Category { get; set; }
-            public string SupplierPhoneNo { get; set; }
+            public string SupplierQuation { get; set; }
+            public string SupplierLocation { get; set; }
+
+            public string SupplierRequestDate { get; set; }
             public string Status { get; set; }
         }
 
@@ -62,13 +64,13 @@ namespace AgriConnect.WebForms
                         foreach (var s in suppliers)
                         {
                             string status = string.IsNullOrWhiteSpace(s.Status) ? "Pending" : s.Status;
-                            string category = string.IsNullOrWhiteSpace(s.Category) ? "General Supply" : s.Category;
+                            string category = string.IsNullOrWhiteSpace(s.SupplierQuation) ? "General Supply" : s.SupplierQuation;
                             dt.Rows.Add(
-                                s.SupplierID.ToString(),
+                                s.RequestID.ToString(),
                                 s.SupplierNIC ?? "",
                                 s.SupplierName ?? "",
                                 category,
-                                s.SupplierPhoneNo ?? "",
+                                s.SupplierLocation ?? "",
                                 status
                             );
                         }
