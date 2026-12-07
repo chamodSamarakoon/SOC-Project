@@ -20,10 +20,11 @@ namespace AgriConnect.Desktop
             public string SupplierName { get; set; }
         }
 
-        private readonly string excelFilePath;
+        private string excelFilePath;
         private List<InventoryItem> inventoryList = new List<InventoryItem>();
         private int selectedRowIndex = -1;
 
+        private Label lblSub;
         private DataGridView dgvInventory;
         private TextBox txtItemId;
         private TextBox txtItemName;
@@ -34,9 +35,11 @@ namespace AgriConnect.Desktop
         private Button btnAdd;
         private Button btnUpdate;
         private Button btnDelete;
-        private Button btnSaveExcel;
-        private Button btnLoadExcel;
         private Button btnClear;
+        private Button btnBrowseExcel;
+        private Button btnLoadExcel;
+        private Button btnSaveExcel;
+        private Button btnSaveAsExcel;
         private Label lblStatus;
 
         public ManageInventoryForm(string supplierName = "Supplier")
@@ -53,7 +56,7 @@ namespace AgriConnect.Desktop
         private void InitializeCustomUI(string supplierName)
         {
             this.Text = "AgriConnect - Manage Inventory (ClosedXML)";
-            this.Size = new Size(1060, 680);
+            this.Size = new Size(1060, 685);
             this.StartPosition = FormStartPosition.CenterScreen;
             this.BackColor = Color.FromArgb(244, 241, 232); // #f4f1e8
             this.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
@@ -74,7 +77,7 @@ namespace AgriConnect.Desktop
                 AutoSize = true
             };
 
-            Label lblSub = new Label
+            lblSub = new Label
             {
                 Text = $"Excel File: {excelFilePath}",
                 ForeColor = Color.FromArgb(215, 232, 220),
@@ -89,7 +92,7 @@ namespace AgriConnect.Desktop
             Panel pnlForm = new Panel
             {
                 Location = new Point(20, 88),
-                Size = new Size(1005, 145),
+                Size = new Size(1005, 125),
                 BackColor = Color.White,
                 BorderStyle = BorderStyle.FixedSingle
             };
@@ -113,12 +116,17 @@ namespace AgriConnect.Desktop
             txtSupplierName = CreateInputTextBox(840, 36, 148);
             txtSupplierName.Text = supplierName;
 
-            btnAdd = CreateActionButton("Add Item", Color.FromArgb(23, 77, 50), 15, 86, 115, btnAdd_Click);
-            btnUpdate = CreateActionButton("Update Selected", Color.FromArgb(102, 133, 109), 140, 86, 140, btnUpdate_Click);
-            btnDelete = CreateActionButton("Delete Selected", Color.FromArgb(175, 45, 45), 290, 86, 135, btnDelete_Click);
-            btnClear = CreateActionButton("Clear", Color.FromArgb(110, 115, 112), 435, 86, 95, (s, e) => ClearInputs());
-            btnLoadExcel = CreateActionButton("Reload Excel", Color.FromArgb(45, 95, 130), 695, 86, 130, (s, e) => { LoadOrCreateExcelFile(txtSupplierName.Text.Trim()); RefreshGrid(); });
-            btnSaveExcel = CreateActionButton("Save to Excel", Color.FromArgb(23, 77, 50), 835, 86, 153, btnSaveExcel_Click);
+            // CRUD Buttons
+            btnAdd = CreateActionButton("Add Item", Color.FromArgb(23, 77, 50), 15, 72, 120, btnAdd_Click);
+            btnUpdate = CreateActionButton("Update Selected", Color.FromArgb(102, 133, 109), 145, 72, 145, btnUpdate_Click);
+            btnDelete = CreateActionButton("Delete Selected", Color.FromArgb(175, 45, 45), 300, 72, 140, btnDelete_Click);
+            btnClear = CreateActionButton("Clear", Color.FromArgb(110, 115, 112), 450, 72, 90, (s, e) => ClearInputs());
+
+            // Excel File Buttons (Open Manual File, Reload, Save, Save As)
+            btnBrowseExcel = CreateActionButton("Open Excel...", Color.FromArgb(30, 110, 145), 560, 72, 110, btnBrowseExcel_Click);
+            btnLoadExcel = CreateActionButton("Reload", Color.FromArgb(70, 105, 125), 676, 72, 75, (s, e) => { LoadOrCreateExcelFile(txtSupplierName.Text.Trim()); RefreshGrid(); });
+            btnSaveExcel = CreateActionButton("Save to Excel", Color.FromArgb(23, 77, 50), 757, 72, 120, btnSaveExcel_Click);
+            btnSaveAsExcel = CreateActionButton("Save As...", Color.FromArgb(40, 120, 75), 883, 72, 105, btnSaveAsExcel_Click);
 
             pnlForm.Controls.AddRange(new Control[]
             {
@@ -128,13 +136,14 @@ namespace AgriConnect.Desktop
                 lblQty, txtQuantity,
                 lblPrice, txtUnitPrice,
                 lblSupplier, txtSupplierName,
-                btnAdd, btnUpdate, btnDelete, btnClear, btnLoadExcel, btnSaveExcel
+                btnAdd, btnUpdate, btnDelete, btnClear,
+                btnBrowseExcel, btnLoadExcel, btnSaveExcel, btnSaveAsExcel
             });
 
             dgvInventory = new DataGridView
             {
-                Location = new Point(20, 245),
-                Size = new Size(1005, 350),
+                Location = new Point(20, 225),
+                Size = new Size(1005, 370),
                 BackgroundColor = Color.White,
                 BorderStyle = BorderStyle.FixedSingle,
                 AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
@@ -165,6 +174,14 @@ namespace AgriConnect.Desktop
             };
 
             this.Controls.AddRange(new Control[] { pnlHeader, pnlForm, dgvInventory, lblStatus });
+        }
+
+        private void UpdateExcelPathLabel()
+        {
+            if (lblSub != null)
+            {
+                lblSub.Text = $"Excel File: {excelFilePath}";
+            }
         }
 
         private Label CreateInputLabel(string text, int x, int y)
@@ -207,6 +224,44 @@ namespace AgriConnect.Desktop
             return btn;
         }
 
+        private void btnBrowseExcel_Click(object sender, EventArgs e)
+        {
+            using (OpenFileDialog openDialog = new OpenFileDialog())
+            {
+                openDialog.Title = "Select Manual Inventory Excel File";
+                openDialog.Filter = "Excel Workbook (.xlsx)|.xlsx|All Files (.)|.";
+                openDialog.InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
+
+                if (openDialog.ShowDialog() == DialogResult.OK)
+                {
+                    excelFilePath = openDialog.FileName;
+                    UpdateExcelPathLabel();
+                    LoadOrCreateExcelFile(string.IsNullOrWhiteSpace(txtSupplierName.Text) ? "Supplier" : txtSupplierName.Text.Trim());
+                    RefreshGrid();
+                    ClearInputs();
+                }
+            }
+        }
+
+        private void btnSaveAsExcel_Click(object sender, EventArgs e)
+        {
+            using (SaveFileDialog saveDialog = new SaveFileDialog())
+            {
+                saveDialog.Title = "Save Inventory As Excel File";
+                saveDialog.Filter = "Excel Workbook (.xlsx)|.xlsx";
+                saveDialog.DefaultExt = "xlsx";
+                saveDialog.FileName = Path.GetFileName(excelFilePath);
+                saveDialog.InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
+
+                if (saveDialog.ShowDialog() == DialogResult.OK)
+                {
+                    excelFilePath = saveDialog.FileName;
+                    UpdateExcelPathLabel();
+                    btnSaveExcel_Click(sender, e);
+                }
+            }
+        }
+
         private void LoadOrCreateExcelFile(string defaultSupplier)
         {
             inventoryList.Clear();
@@ -236,8 +291,19 @@ namespace AgriConnect.Desktop
                         return;
                     }
 
-                    int lastRow = worksheet.LastRowUsed()?.RowNumber() ?? 1;
-                    for (int row = 2; row <= lastRow; row++)
+                    int lastRow = worksheet.LastRowUsed()?.RowNumber() ?? 0;
+                    if (lastRow == 0)
+                    {
+                        lblStatus.Text = "Selected Excel file has no rows.";
+                        return;
+                    }
+
+                    string firstCell = worksheet.Cell(1, 1).GetValue<string>().Trim();
+                    int startRow = (firstCell.Equals("Item ID", StringComparison.OrdinalIgnoreCase) ||
+                                    firstCell.Equals("ItemId", StringComparison.OrdinalIgnoreCase) ||
+                                    firstCell.Equals("ID", StringComparison.OrdinalIgnoreCase)) ? 2 : 1;
+
+                    for (int row = startRow; row <= lastRow; row++)
                     {
                         string id = worksheet.Cell(row, 1).GetValue<string>().Trim();
                         string name = worksheet.Cell(row, 2).GetValue<string>().Trim();
@@ -247,6 +313,7 @@ namespace AgriConnect.Desktop
 
                         int.TryParse(worksheet.Cell(row, 4).GetValue<string>(), out int qty);
                         decimal.TryParse(worksheet.Cell(row, 5).GetValue<string>(), out decimal price);
+                        string supplier = worksheet.Cell(row, 6).GetValue<string>().Trim();
 
                         inventoryList.Add(new InventoryItem
                         {
@@ -255,16 +322,16 @@ namespace AgriConnect.Desktop
                             Category = worksheet.Cell(row, 3).GetValue<string>().Trim(),
                             Quantity = qty,
                             UnitPrice = price,
-                            SupplierName = worksheet.Cell(row, 6).GetValue<string>().Trim()
+                            SupplierName = string.IsNullOrWhiteSpace(supplier) ? defaultSupplier : supplier
                         });
                     }
                 }
 
-                lblStatus.Text = $"Loaded {inventoryList.Count} item(s) from Excel.";
+                lblStatus.Text = $"Loaded {inventoryList.Count} item(s) from '{Path.GetFileName(excelFilePath)}'.";
             }
             catch (IOException)
             {
-                MessageBox.Show("Please close the Excel file if it is open in Excel, then click Reload Excel.",
+                MessageBox.Show("Please close the Excel file if it is open in Excel, then click Reload.",
                     "File In Use", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             catch (Exception ex)
@@ -413,8 +480,8 @@ namespace AgriConnect.Desktop
             try
             {
                 WriteInventoryToExcel();
-                lblStatus.Text = $"Saved {inventoryList.Count} item(s) to Excel successfully at {DateTime.Now:HH:mm:ss}.";
-                MessageBox.Show("Inventory saved to Excel file successfully!", "Saved", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                lblStatus.Text = $"Saved {inventoryList.Count} item(s) to '{Path.GetFileName(excelFilePath)}' at {DateTime.Now:HH:mm:ss}.";
+                MessageBox.Show($"Inventory saved to:\n{excelFilePath}", "Saved", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (IOException)
             {
