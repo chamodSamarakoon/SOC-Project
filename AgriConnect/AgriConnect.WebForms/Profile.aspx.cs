@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Configuration;
+using System.Data.SqlClient;
 using System.Linq;
 using System.Net.Http;
 using System.Text;
@@ -11,9 +13,6 @@ namespace AgriConnect.WebForms
 {
     public partial class Profile : System.Web.UI.Page
     {
-        // Set to true when backend APIs are running
-        private const bool UseApi = true;
-
         private static readonly HttpClient client = new HttpClient();
 
         private class FarmerData
@@ -53,75 +52,39 @@ namespace AgriConnect.WebForms
         {
             if (!IsPostBack)
             {
-                if (UseApi)
-                {
-                    RegisterAsyncTask(new PageAsyncTask(LoadProfileAsync));
-                }
-                else
-                {
-                    LoadSampleProfileByRole();
-                }
+                RegisterAsyncTask(new PageAsyncTask(LoadProfileAsync));
             }
         }
 
         private string GetCurrentRole()
         {
             if (Session["Role"] != null && !string.IsNullOrWhiteSpace(Session["Role"].ToString()))
-                return Session["Role"].ToString();
+                return Session["Role"].ToString().Trim();
 
             if (Session["SavedRole"] != null && !string.IsNullOrWhiteSpace(Session["SavedRole"].ToString()))
-                return Session["SavedRole"].ToString();
+                return Session["SavedRole"].ToString().Trim();
 
-            return "Farmer"; // Default preview role
+            return "Farmer";
         }
 
         private string GetCurrentNIC()
         {
             if (Session["NIC"] != null && !string.IsNullOrWhiteSpace(Session["NIC"].ToString()))
-                return Session["NIC"].ToString();
+                return Session["NIC"].ToString().Trim();
 
             if (Session["SavedNIC"] != null && !string.IsNullOrWhiteSpace(Session["SavedNIC"].ToString()))
-                return Session["SavedNIC"].ToString();
+                return Session["SavedNIC"].ToString().Trim();
 
-            return "200012345678";
+            return string.Empty;
         }
 
-        private void LoadSampleProfileByRole()
+        private string GetConnectionString()
         {
-            string role = GetCurrentRole();
-            string nic = GetCurrentNIC();
+            var conn = ConfigurationManager.ConnectionStrings["AgriConnectDB"]
+                ?? ConfigurationManager.ConnectionStrings["Farmer_DBConnection"]
+                ?? ConfigurationManager.ConnectionStrings["DefaultConnection"];
 
-            txtRole.Text = role;
-            txtNIC.Text = nic;
-            lblProfileMessage.Text = string.Empty;
-
-            switch (role.Trim().ToLower())
-            {
-                case "supplier":
-                    txtID.Text = Session["SavedID"] != null ? Session["SavedID"].ToString() : "3001";
-                    txtFullName.Text = Session["SavedName"] != null ? Session["SavedName"].ToString() : "GreenSeed Supplies";
-                    txtPhoneNo.Text = Session["SavedPhone"] != null ? Session["SavedPhone"].ToString() : "0759988776";
-                    break;
-
-                case "officer":
-                    txtID.Text = Session["SavedID"] != null ? Session["SavedID"].ToString() : "2001";
-                    txtFullName.Text = Session["SavedName"] != null ? Session["SavedName"].ToString() : "Sample Officer";
-                    txtPhoneNo.Text = Session["SavedPhone"] != null ? Session["SavedPhone"].ToString() : "0705544332";
-                    break;
-
-                case "admin":
-                    txtID.Text = Session["SavedID"] != null ? Session["SavedID"].ToString() : "4001";
-                    txtFullName.Text = Session["SavedName"] != null ? Session["SavedName"].ToString() : "System Administrator";
-                    txtPhoneNo.Text = Session["SavedPhone"] != null ? Session["SavedPhone"].ToString() : "0711122334";
-                    break;
-
-                default: // Farmer
-                    txtRole.Text = "Farmer";
-                    txtID.Text = Session["SavedID"] != null ? Session["SavedID"].ToString() : "1001";
-                    txtFullName.Text = Session["SavedName"] != null ? Session["SavedName"].ToString() : "Sample Farmer";
-                    txtPhoneNo.Text = Session["SavedPhone"] != null ? Session["SavedPhone"].ToString() : "0771234567";
-                    break;
-            }
+            return conn != null ? conn.ConnectionString : string.Empty;
         }
 
         private async Task LoadProfileAsync()
@@ -130,105 +93,184 @@ namespace AgriConnect.WebForms
             string role = GetCurrentRole();
 
             txtRole.Text = role;
+            txtNIC.Text = nic;
+            lblProfileMessage.Text = string.Empty;
+
+            bool loadedFromApi = await TryLoadFromApiAsync(role, nic);
+            if (loadedFromApi)
+                return;
+
+            bool loadedFromDb = TryLoadFromDatabase(role, nic);
+            if (loadedFromDb)
+                return;
+
+            if (string.IsNullOrWhiteSpace(nic))
+            {
+                ShowMessage("No logged-in user NIC found in session.", true);
+            }
+            else
+            {
+                ShowMessage("Profile record not found in API or database.", true);
+            }
+        }
+
+        private async Task<bool> TryLoadFromApiAsync(string role, string nic)
+        {
+            if (string.IsNullOrWhiteSpace(nic))
+                return false;
 
             try
             {
-                string url = "";
+                string url = string.Empty;
 
-                switch (role)
+                switch (role.ToLower())
                 {
-                    case "Farmer":
+                    case "farmer":
                         url = "https://localhost:7184/api/Farmer/GetFarmerDetails";
                         break;
 
-                    case "Supplier":
+                    case "supplier":
                         url = "https://localhost:7032/api/Supplier/GetSupplierDetails";
                         break;
 
-                    case "Officer":
+                    case "officer":
                         url = "https://localhost:7227/api/Officer/GetOfficerDetails";
                         break;
 
-                    case "Admin":
+                    case "admin":
                         url = "https://localhost:7007/api/Admin/GetAdminDetails";
                         break;
 
                     default:
-                        ShowMessage("Invalid user role.", true);
-                        return;
+                        return false;
                 }
 
                 HttpResponseMessage response = await client.GetAsync(url);
-
                 if (!response.IsSuccessStatusCode)
-                {
-                    ShowMessage("Unable to load profile details.", true);
-                    return;
-                }
+                    return false;
 
                 string json = await response.Content.ReadAsStringAsync();
 
-                switch (role)
+                switch (role.ToLower())
                 {
-                    case "Farmer":
+                    case "farmer":
                         {
                             var users = JsonConvert.DeserializeObject<List<FarmerData>>(json);
-                            var user = users.FirstOrDefault(x => x.FarmerNIC == nic);
-                            if (user == null) break;
+                            var user = users?.FirstOrDefault(x => string.Equals(x.FarmerNIC?.Trim(), nic, StringComparison.OrdinalIgnoreCase));
+                            if (user == null) return false;
 
                             txtID.Text = user.FarmerID.ToString();
                             txtNIC.Text = user.FarmerNIC;
                             txtFullName.Text = user.Farmername;
                             txtPhoneNo.Text = user.FarmerPhoneNo;
-                            return;
+                            return true;
                         }
 
-                    case "Supplier":
+                    case "supplier":
                         {
                             var users = JsonConvert.DeserializeObject<List<SupplierData>>(json);
-                            var user = users.FirstOrDefault(x => x.SupplierNIC == nic);
-                            if (user == null) break;
+                            var user = users?.FirstOrDefault(x => string.Equals(x.SupplierNIC?.Trim(), nic, StringComparison.OrdinalIgnoreCase));
+                            if (user == null) return false;
 
                             txtID.Text = user.SupplierID.ToString();
                             txtNIC.Text = user.SupplierNIC;
                             txtFullName.Text = user.SupplierName;
                             txtPhoneNo.Text = user.SupplierPhoneNo;
-                            return;
+                            return true;
                         }
 
-                    case "Officer":
+                    case "officer":
                         {
                             var users = JsonConvert.DeserializeObject<List<OfficerData>>(json);
-                            var user = users.FirstOrDefault(x => x.OfficerNIC == nic);
-                            if (user == null) break;
+                            var user = users?.FirstOrDefault(x => string.Equals(x.OfficerNIC?.Trim(), nic, StringComparison.OrdinalIgnoreCase));
+                            if (user == null) return false;
 
                             txtID.Text = user.OfficerID.ToString();
                             txtNIC.Text = user.OfficerNIC;
                             txtFullName.Text = user.OfficerName;
                             txtPhoneNo.Text = user.OfficerPhoneNo;
-                            return;
+                            return true;
                         }
 
-                    case "Admin":
+                    case "admin":
                         {
                             var users = JsonConvert.DeserializeObject<List<AdminData>>(json);
-                            var user = users.FirstOrDefault(x => x.AdminNIC == nic);
-                            if (user == null) break;
+                            var user = users?.FirstOrDefault(x => string.Equals(x.AdminNIC?.Trim(), nic, StringComparison.OrdinalIgnoreCase));
+                            if (user == null) return false;
 
                             txtID.Text = user.AdminID.ToString();
                             txtNIC.Text = user.AdminNIC;
                             txtFullName.Text = user.AdminName;
                             txtPhoneNo.Text = user.AdminPhoneNo;
-                            return;
+                            return true;
                         }
                 }
-
-                ShowMessage("Profile details not found.", true);
             }
-            catch (Exception ex)
+            catch
             {
-                ShowMessage("Error loading profile: " + Server.HtmlEncode(ex.Message), true);
+                // API unavailable -> fallback to database
             }
+
+            return false;
+        }
+
+        private bool TryLoadFromDatabase(string role, string nic)
+        {
+            string connStr = GetConnectionString();
+            if (string.IsNullOrWhiteSpace(connStr) || string.IsNullOrWhiteSpace(nic))
+                return false;
+
+            string query = string.Empty;
+
+            switch (role.ToLower())
+            {
+                case "farmer":
+                    query = "SELECT TOP 1 FarmerID AS ID, FarmerNIC AS NIC, Farmername AS FullName, FarmerPhoneNo AS PhoneNo FROM Farmers WHERE FarmerNIC = @NIC";
+                    break;
+
+                case "supplier":
+                    query = "SELECT TOP 1 SupplierID AS ID, SupplierNIC AS NIC, SupplierName AS FullName, SupplierPhoneNo AS PhoneNo FROM Suppliers WHERE SupplierNIC = @NIC";
+                    break;
+
+                case "officer":
+                    query = "SELECT TOP 1 OfficerID AS ID, OfficerNIC AS NIC, OfficerName AS FullName, OfficerPhoneNo AS PhoneNo FROM Officers WHERE OfficerNIC = @NIC";
+                    break;
+
+                case "admin":
+                    query = "SELECT TOP 1 AdminID AS ID, AdminNIC AS NIC, AdminName AS FullName, AdminPhoneNo AS PhoneNo FROM Admins WHERE AdminNIC = @NIC";
+                    break;
+
+                default:
+                    return false;
+            }
+
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connStr))
+                using (SqlCommand cmd = new SqlCommand(query, conn))
+                {
+                    cmd.Parameters.AddWithValue("@NIC", nic);
+                    conn.Open();
+
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            txtID.Text = reader["ID"]?.ToString() ?? string.Empty;
+                            txtNIC.Text = reader["NIC"]?.ToString() ?? nic;
+                            txtFullName.Text = reader["FullName"]?.ToString() ?? string.Empty;
+                            txtPhoneNo.Text = reader["PhoneNo"]?.ToString() ?? string.Empty;
+                            return true;
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                // Table/column names might differ in DB
+            }
+
+            return false;
         }
 
         protected void btnUpdate_Click(object sender, EventArgs e)
@@ -275,7 +317,7 @@ namespace AgriConnect.WebForms
             string role = GetCurrentRole();
             int userID;
 
-            if (!int.TryParse(txtID.Text, out userID))
+            if (!int.TryParse(txtID.Text.Trim(), out userID))
             {
                 ShowMessage("Invalid User ID.", true);
                 return;
@@ -296,29 +338,18 @@ namespace AgriConnect.WebForms
                 return;
             }
 
-            if (!UseApi)
-            {
-                Session["SavedName"] = txtFullName.Text.Trim();
-                Session["SavedPhone"] = txtPhoneNo.Text.Trim();
-                txtNewPassword.Text = string.Empty;
-                txtConfirmPassword.Text = string.Empty;
-
-                ShowMessage("UI Preview: " + role + " profile updated successfully!", false);
-                return;
-            }
-
-            if (role != "Farmer" && string.IsNullOrWhiteSpace(password))
+            if (!string.Equals(role, "Farmer", StringComparison.OrdinalIgnoreCase) && string.IsNullOrWhiteSpace(password))
             {
                 ShowMessage("Please enter a new password to update your profile.", true);
                 return;
             }
 
             object updateData = null;
-            string url = "";
+            string url = string.Empty;
 
-            switch (role)
+            switch (role.ToLower())
             {
-                case "Farmer":
+                case "farmer":
                     url = "https://localhost:7184/api/Farmer/UpdateFarmer";
                     updateData = new
                     {
@@ -330,7 +361,7 @@ namespace AgriConnect.WebForms
                     };
                     break;
 
-                case "Supplier":
+                case "supplier":
                     url = "https://localhost:7032/api/Supplier/UpdateSupplier";
                     updateData = new
                     {
@@ -342,7 +373,7 @@ namespace AgriConnect.WebForms
                     };
                     break;
 
-                case "Officer":
+                case "officer":
                     url = "https://localhost:7227/api/Officer/UpdateOfficer";
                     updateData = new
                     {
@@ -354,7 +385,7 @@ namespace AgriConnect.WebForms
                     };
                     break;
 
-                case "Admin":
+                case "admin":
                     url = "https://localhost:7007/api/Admin/UpdateAdmin";
                     updateData = new
                     {
@@ -390,10 +421,11 @@ namespace AgriConnect.WebForms
                     }
 
                     if (response.IsSuccessStatusCode &&
+                        !string.IsNullOrEmpty(message) &&
                         message.IndexOf("successfully", StringComparison.OrdinalIgnoreCase) >= 0)
                     {
-                        txtNewPassword.Text = "";
-                        txtConfirmPassword.Text = "";
+                        txtNewPassword.Text = string.Empty;
+                        txtConfirmPassword.Text = string.Empty;
                         ShowMessage("Profile updated successfully!", false);
                     }
                     else

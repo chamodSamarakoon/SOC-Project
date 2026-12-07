@@ -1,12 +1,37 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Configuration;
 using System.Data;
+using System.Data.SqlClient;
+using System.Net.Http;
+using System.Threading.Tasks;
 using System.Web.UI;
 using System.Web.UI.WebControls;
+using Newtonsoft.Json;
 
 namespace AgriConnect.WebForms
 {
-    public partial class OfficerDashborad : System.Web.UI.Page
+    public partial class OfficerDashboard : System.Web.UI.Page
     {
+        private static readonly HttpClient client = new HttpClient();
+
+        private class SupplierApiItem
+        {
+            public int RequestID { get; set; }
+            public int SupplierID { get; set; }
+            public string SupplierNIC { get; set; }
+            public string NIC { get; set; }
+            public string SupplierName { get; set; }
+            public string Quation { get; set; }
+            public string SupplierQuation { get; set; }
+            public string Location { get; set; }
+            public string SupplierLocation { get; set; }
+            public string SupplierPhoneNo { get; set; }
+            public string RequestDate { get; set; }
+            public string SupplierRequestDate { get; set; }
+            public string Status { get; set; }
+        }
+
         private DataTable SuppliersTable
         {
             get { return ViewState["SuppliersTable"] as DataTable; }
@@ -23,10 +48,137 @@ namespace AgriConnect.WebForms
         {
             if (!IsPostBack)
             {
-                SuppliersTable = CreateSampleSuppliers();
                 QuotationsTable = CreateSampleQuotations();
-                BindGrids();
+                RegisterAsyncTask(new PageAsyncTask(LoadSuppliersAsync));
             }
+        }
+
+        private async Task LoadSuppliersAsync()
+        {
+            DataTable dt = CreateSuppliersSchema();
+
+            try
+            {
+                // 1) Try loading real data from Supplier API
+                HttpResponseMessage response = await client.GetAsync("https://localhost:7032/api/Supplier/GetAllSuppliers");
+                if (response.IsSuccessStatusCode)
+                {
+                    string json = await response.Content.ReadAsStringAsync();
+                    var suppliers = JsonConvert.DeserializeObject<List<SupplierApiItem>>(json);
+
+                    if (suppliers != null)
+                    {
+                        foreach (var s in suppliers)
+                        {
+                            string idValue = s.RequestID > 0
+                                ? s.RequestID.ToString()
+                                : (s.SupplierID > 0 ? s.SupplierID.ToString() : "");
+
+                            string nic = !string.IsNullOrWhiteSpace(s.SupplierNIC) ? s.SupplierNIC : (s.NIC ?? "");
+                            string quationText = !string.IsNullOrWhiteSpace(s.Quation)
+                                ? s.Quation
+                                : (s.SupplierQuation ?? "");
+                            string locationText = !string.IsNullOrWhiteSpace(s.Location)
+                                ? s.Location
+                                : (!string.IsNullOrWhiteSpace(s.SupplierLocation) ? s.SupplierLocation : (s.SupplierPhoneNo ?? ""));
+                            string reqDate = !string.IsNullOrWhiteSpace(s.RequestDate)
+                                ? s.RequestDate
+                                : (!string.IsNullOrWhiteSpace(s.SupplierRequestDate) ? s.SupplierRequestDate : "");
+                            string status = string.IsNullOrWhiteSpace(s.Status) ? "Pending" : s.Status;
+
+                            dt.Rows.Add(
+                                idValue,
+                                idValue,
+                                nic,
+                                s.SupplierName ?? "",
+                                quationText,
+                                quationText,
+                                locationText,
+                                s.SupplierPhoneNo ?? locationText,
+                                reqDate,
+                                status
+                            );
+                        }
+                    }
+
+                    SuppliersTable = dt;
+                    BindGrids();
+                    return;
+                }
+            }
+            catch
+            {
+                // API unreachable -> fallback to direct Farmer_DB query if configured
+            }
+
+            // 2) Fallback: load directly from Farmer_DB if connection string exists
+            LoadFromDatabaseIfAvailable(dt);
+            SuppliersTable = dt;
+            BindGrids();
+        }
+
+        private void LoadFromDatabaseIfAvailable(DataTable dt)
+        {
+            try
+            {
+                var connStringSettings = ConfigurationManager.ConnectionStrings["Farmer_DBConnection"]
+                    ?? ConfigurationManager.ConnectionStrings["DefaultConnection"];
+
+                if (connStringSettings == null || string.IsNullOrWhiteSpace(connStringSettings.ConnectionString))
+                    return;
+
+                using (SqlConnection conn = new SqlConnection(connStringSettings.ConnectionString))
+                using (SqlCommand cmd = new SqlCommand("SELECT * FROM Suppliers", conn))
+                {
+                    conn.Open();
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            string idVal = GetColumnValue(reader, "RequestID", "SupplierID", "Id");
+                            string nicVal = GetColumnValue(reader, "SupplierNIC", "NIC");
+                            string nameVal = GetColumnValue(reader, "SupplierName", "Name");
+                            string quatVal = GetColumnValue(reader, "Quation", "SupplierQuation", "Category");
+                            string locVal = GetColumnValue(reader, "Location", "SupplierLocation", "Address");
+                            string dateVal = GetColumnValue(reader, "RequestDate", "SupplierRequestDate", "CreatedDate");
+                            string statusVal = GetColumnValue(reader, "Status");
+
+                            dt.Rows.Add(
+                                idVal,
+                                idVal,
+                                nicVal,
+                                nameVal,
+                                quatVal,
+                                quatVal,
+                                locVal,
+                                locVal,
+                                string.IsNullOrWhiteSpace(dateVal) ? "" : dateVal,
+                                string.IsNullOrWhiteSpace(statusVal) ? "Pending" : statusVal
+                            );
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                // Leave table empty rather than showing fake rows
+            }
+        }
+
+        private string GetColumnValue(SqlDataReader reader, params string[] candidates)
+        {
+            for (int i = 0; i < reader.FieldCount; i++)
+            {
+                string colName = reader.GetName(i);
+                foreach (var c in candidates)
+                {
+                    if (string.Equals(colName, c, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return reader.IsDBNull(i) ? "" : reader.GetValue(i).ToString();
+                    }
+                }
+            }
+            return "";
         }
 
         protected void btnProfile_Click(object sender, EventArgs e)
@@ -55,23 +207,23 @@ namespace AgriConnect.WebForms
 
         protected void gvSuppliers_RowCommand(object sender, GridViewCommandEventArgs e)
         {
-            string supplierId = e.CommandArgument.ToString();
+            string targetId = e.CommandArgument.ToString();
             DataTable dt = SuppliersTable;
             if (dt == null) return;
 
             foreach (DataRow row in dt.Rows)
             {
-                if (row["SupplierID"].ToString() == supplierId)
+                if (row["RequestID"].ToString() == targetId || row["SupplierID"].ToString() == targetId)
                 {
                     if (e.CommandName == "ApproveSupplier")
                     {
                         row["Status"] = "Approved";
-                        ShowStatus("Supplier " + supplierId + " has been Approved.", false);
+                        ShowStatus("Supplier " + targetId + " has been Approved.", false);
                     }
                     else if (e.CommandName == "DeclineSupplier")
                     {
                         row["Status"] = "Declined";
-                        ShowStatus("Supplier " + supplierId + " has been Declined.", true);
+                        ShowStatus("Supplier " + targetId + " has been Declined.", true);
                     }
                     break;
                 }
@@ -117,18 +269,19 @@ namespace AgriConnect.WebForms
             lblStatusMessage.Text = message;
         }
 
-        private DataTable CreateSampleSuppliers()
+        private DataTable CreateSuppliersSchema()
         {
             DataTable dt = new DataTable();
+            dt.Columns.Add("RequestID");
             dt.Columns.Add("SupplierID");
             dt.Columns.Add("NIC");
             dt.Columns.Add("SupplierName");
+            dt.Columns.Add("Quation");
             dt.Columns.Add("Category");
+            dt.Columns.Add("Location");
             dt.Columns.Add("PhoneNo");
+            dt.Columns.Add("RequestDate");
             dt.Columns.Add("Status");
-
-            dt.Rows.Add("301", "954567890V", "GreenSeed Supplies", "Fertilizer & Seeds", "0759988776", "Pending");
-            dt.Rows.Add("302", "921122334V", "Lanka Agro Traders", "Crop Protection", "0774455667", "Pending");
             return dt;
         }
 

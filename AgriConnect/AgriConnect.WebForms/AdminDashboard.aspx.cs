@@ -3,10 +3,8 @@ using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
-using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
-using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using Newtonsoft.Json;
@@ -65,14 +63,20 @@ namespace AgriConnect.WebForms
             Context.ApplicationInstance.CompleteRequest();
         }
 
+        private string GetConnectionString()
+        {
+            return ConfigurationManager.ConnectionStrings["AgriConnectDB"].ConnectionString;
+        }
+
         private async Task LoadDashboardAsync()
         {
             DataTable farmers = await GetFarmersAsync();
             DataTable suppliers = await GetSuppliersAsync();
             DataTable officers = await GetOfficersAsync();
+            DataTable orders = GetDatabaseTable("SELECT * FROM Orders", "Order ID", "Item", "Status");
 
             lblTotalFarmers.Text = farmers.Rows.Count.ToString();
-            lblTotalBuyers.Text = "0";
+            lblTotalBuyers.Text = orders.Rows.Count.ToString();
             lblTotalSuppliers.Text = suppliers.Rows.Count.ToString();
             lblTotalOfficers.Text = officers.Rows.Count.ToString();
         }
@@ -126,7 +130,7 @@ namespace AgriConnect.WebForms
 
                 case "Buyers":
                     lblSectionTitle.Text = "🛒 Registered Buyers";
-                    gvSectionData.DataSource = GetEmptyBuyersTable();
+                    gvSectionData.DataSource = GetDatabaseTable("SELECT * FROM Buyers", "ID", "Buyer Name", "Contact");
                     break;
 
                 case "Suppliers":
@@ -141,17 +145,17 @@ namespace AgriConnect.WebForms
 
                 case "Orders":
                     lblSectionTitle.Text = "📦 System Orders";
-                    gvSectionData.DataSource = GetEmptyOrdersTable();
+                    gvSectionData.DataSource = GetDatabaseTable("SELECT * FROM Orders", "Order ID", "Item", "Status");
                     break;
 
                 case "Quotations":
                     lblSectionTitle.Text = "📋 Supplier Quotations";
-                    gvSectionData.DataSource = GetSampleQuotations();
+                    gvSectionData.DataSource = GetDatabaseTable("SELECT * FROM Quotations", "Quotation ID", "Supplier", "Amount (LKR)");
                     break;
 
                 case "Requests":
                     lblSectionTitle.Text = "📨 Supply Requests";
-                    gvSectionData.DataSource = GetSampleRequests();
+                    gvSectionData.DataSource = GetDatabaseTable("SELECT * FROM SupplyRequests", "Request ID", "Requested By", "Details");
                     break;
 
                 case "AuditLog":
@@ -181,7 +185,7 @@ namespace AgriConnect.WebForms
                 return;
             }
 
-            string connStr = ConfigurationManager.ConnectionStrings["AgriConnectDB"].ConnectionString;
+            string connStr = GetConnectionString();
             DateTime currentTimestamp = DateTime.Now;
 
             try
@@ -220,7 +224,7 @@ namespace AgriConnect.WebForms
         private DataTable GetAuditLogsFromDatabase()
         {
             DataTable dt = new DataTable();
-            string connStr = ConfigurationManager.ConnectionStrings["AgriConnectDB"].ConnectionString;
+            string connStr = GetConnectionString();
 
             try
             {
@@ -303,7 +307,7 @@ namespace AgriConnect.WebForms
                 {
                     string json = await response.Content.ReadAsStringAsync();
                     var users = JsonConvert.DeserializeObject<List<FarmerData>>(json);
-                    if (users != null && users.Count > 0)
+                    if (users != null)
                     {
                         foreach (var u in users)
                         {
@@ -317,7 +321,7 @@ namespace AgriConnect.WebForms
             {
             }
 
-            return GetSampleFarmers();
+            return GetDatabaseTable("SELECT * FROM Farmers", "ID", "NIC", "Name", "Phone");
         }
 
         private async Task<DataTable> GetSuppliersAsync()
@@ -335,7 +339,7 @@ namespace AgriConnect.WebForms
                 {
                     string json = await response.Content.ReadAsStringAsync();
                     var users = JsonConvert.DeserializeObject<List<SupplierData>>(json);
-                    if (users != null && users.Count > 0)
+                    if (users != null)
                     {
                         foreach (var u in users)
                         {
@@ -349,7 +353,7 @@ namespace AgriConnect.WebForms
             {
             }
 
-            return GetSampleSuppliers();
+            return GetDatabaseTable("SELECT * FROM Suppliers", "ID", "Supplier Name", "NIC", "Phone");
         }
 
         private async Task<DataTable> GetOfficersAsync()
@@ -367,7 +371,7 @@ namespace AgriConnect.WebForms
                 {
                     string json = await response.Content.ReadAsStringAsync();
                     var users = JsonConvert.DeserializeObject<List<OfficerData>>(json);
-                    if (users != null && users.Count > 0)
+                    if (users != null)
                     {
                         foreach (var u in users)
                         {
@@ -381,79 +385,31 @@ namespace AgriConnect.WebForms
             {
             }
 
-            return GetSampleOfficers();
+            return GetDatabaseTable("SELECT * FROM Officers", "ID", "Officer Name", "NIC", "Phone");
         }
 
-        private DataTable GetSampleFarmers()
+        private DataTable GetDatabaseTable(string query, params string[] fallbackColumns)
         {
             DataTable dt = new DataTable();
-            dt.Columns.Add("ID");
-            dt.Columns.Add("NIC");
-            dt.Columns.Add("Name");
-            dt.Columns.Add("Phone");
-            dt.Rows.Add("1", "981234567V", "Nethmini Senarathna", "0766737857");
-            dt.Rows.Add("2", "200012345678", "Kamal Perera", "0712345678");
-            return dt;
-        }
+            string connStr = GetConnectionString();
 
-        private DataTable GetSampleSuppliers()
-        {
-            DataTable dt = new DataTable();
-            dt.Columns.Add("ID");
-            dt.Columns.Add("Supplier Name");
-            dt.Columns.Add("NIC");
-            dt.Columns.Add("Phone");
-            dt.Rows.Add("1", "GreenSeed Supplies", "954567890V", "0759988776");
-            return dt;
-        }
-
-        private DataTable GetSampleOfficers()
-        {
-            DataTable dt = new DataTable();
-            dt.Columns.Add("ID");
-            dt.Columns.Add("Officer Name");
-            dt.Columns.Add("NIC");
-            dt.Columns.Add("Phone");
-            dt.Rows.Add("1", "Sunil Rathnayake", "887654321V", "0705544332");
-            return dt;
-        }
-
-        private DataTable GetEmptyBuyersTable()
-        {
-            DataTable dt = new DataTable();
-            dt.Columns.Add("ID");
-            dt.Columns.Add("Buyer Name");
-            dt.Columns.Add("Contact");
-            return dt;
-        }
-
-        private DataTable GetEmptyOrdersTable()
-        {
-            DataTable dt = new DataTable();
-            dt.Columns.Add("Order ID");
-            dt.Columns.Add("Item");
-            dt.Columns.Add("Status");
-            return dt;
-        }
-
-        private DataTable GetSampleQuotations()
-        {
-            DataTable dt = new DataTable();
-            dt.Columns.Add("Quotation ID");
-            dt.Columns.Add("Supplier");
-            dt.Columns.Add("Amount (LKR)");
-            dt.Rows.Add("QT-201", "GreenSeed Supplies", "125,000");
-            return dt;
-        }
-
-        private DataTable GetSampleRequests()
-        {
-            DataTable dt = new DataTable();
-            dt.Columns.Add("Request ID");
-            dt.Columns.Add("Requested By");
-            dt.Columns.Add("Details");
-            dt.Rows.Add("REQ-301", "Nethmini Senarathna", "Fertilizer Request");
-            return dt;
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connStr))
+                using (SqlDataAdapter da = new SqlDataAdapter(query, conn))
+                {
+                    da.Fill(dt);
+                }
+                return dt;
+            }
+            catch
+            {
+                foreach (string col in fallbackColumns)
+                {
+                    dt.Columns.Add(col);
+                }
+                return dt;
+            }
         }
     }
 }
