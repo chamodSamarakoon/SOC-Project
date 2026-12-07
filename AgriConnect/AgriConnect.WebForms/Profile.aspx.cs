@@ -12,7 +12,7 @@ namespace AgriConnect.WebForms
     public partial class Profile : System.Web.UI.Page
     {
         // Set to true when backend APIs are running
-        private const bool UseApi = false;
+        private const bool UseApi = true;
 
         private static readonly HttpClient client = new HttpClient();
 
@@ -142,7 +142,7 @@ namespace AgriConnect.WebForms
                         break;
 
                     case "Supplier":
-                        url = "https://localhost:7037/api/Supplier/GetSupplierDetails";
+                        url = "https://localhost:7032/api/Supplier/GetSupplierDetails";
                         break;
 
                     case "Officer":
@@ -331,7 +331,7 @@ namespace AgriConnect.WebForms
                     break;
 
                 case "Supplier":
-                    url = "https://localhost:7037/api/Supplier/UpdateSupplier";
+                    url = "https://localhost:7032/api/Supplier/UpdateSupplier";
                     updateData = new
                     {
                         SupplierID = userID,

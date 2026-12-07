@@ -97,9 +97,7 @@
                   <h1>AgriConnect - Farmer Dashboard\</h1>
                    <p>Welcome, <strong><asp:Label ID="lblFarmerEmail" runat="server"></asp:Label></strong></p>
              </div>
-               <asp:Button ID="btnLogout" runat="server" Text="Logout" CssClass="register-btn"
-                 style="width: auto; padding: 8px 18px; background-color: #c0392b;"
-                   CausesValidation="false" OnClick="btnLogout_Click" />
+               
            </div>
            <div>
     <asp:Button ID="btnProfile" runat="server" Text="Profile" CssClass="register-btn"

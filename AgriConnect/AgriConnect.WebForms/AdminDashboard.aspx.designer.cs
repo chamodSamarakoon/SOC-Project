@@ -96,6 +96,15 @@ namespace AgriConnect.WebForms
         protected global::System.Web.UI.WebControls.LinkButton lnkRequests;
 
         /// <summary>
+        /// lnkAuditLog control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.LinkButton lnkAuditLog;
+
+        /// <summary>
         /// pnlDashboardHome control.
         /// </summary>
         /// <remarks>
@@ -240,6 +249,15 @@ namespace AgriConnect.WebForms
         protected global::System.Web.UI.WebControls.LinkButton btnViewRequests;
 
         /// <summary>
+        /// btnViewAuditLog control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.LinkButton btnViewAuditLog;
+
+        /// <summary>
         /// pnlSectionDetail control.
         /// </summary>
         /// <remarks>
@@ -265,6 +283,60 @@ namespace AgriConnect.WebForms
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Button btnBackToDashboard;
+
+        /// <summary>
+        /// pnlAuditLogForm control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlAuditLogForm;
+
+        /// <summary>
+        /// txtAuditTimestamp control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.TextBox txtAuditTimestamp;
+
+        /// <summary>
+        /// ddlTargetService control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.DropDownList ddlTargetService;
+
+        /// <summary>
+        /// txtAuditRemarks control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.TextBox txtAuditRemarks;
+
+        /// <summary>
+        /// btnSaveAuditLog control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Button btnSaveAuditLog;
+
+        /// <summary>
+        /// lblAuditStatus control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblAuditStatus;
 
         /// <summary>
         /// gvSectionData control.

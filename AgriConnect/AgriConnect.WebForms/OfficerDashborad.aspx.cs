@@ -1,11 +1,28 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Data;
+using System.Net.Http;
+using System.Threading.Tasks;
 using System.Web.UI;
 using System.Web.UI.WebControls;
+using Newtonsoft.Json;
+
 namespace AgriConnect.WebForms
 {
     public partial class OfficerDashboard : System.Web.UI.Page
     {
+        private static readonly HttpClient client = new HttpClient();
+
+        private class SupplierApiItem
+        {
+            public int SupplierID { get; set; }
+            public string SupplierNIC { get; set; }
+            public string SupplierName { get; set; }
+            public string Category { get; set; }
+            public string SupplierPhoneNo { get; set; }
+            public string Status { get; set; }
+        }
+
         private DataTable SuppliersTable
         {
             get { return ViewState["SuppliersTable"] as DataTable; }
@@ -22,10 +39,50 @@ namespace AgriConnect.WebForms
         {
             if (!IsPostBack)
             {
-                SuppliersTable = CreateSampleSuppliers();
                 QuotationsTable = CreateSampleQuotations();
-                BindGrids();
+                RegisterAsyncTask(new PageAsyncTask(LoadSuppliersAsync));
             }
+        }
+
+        private async Task LoadSuppliersAsync()
+        {
+            DataTable dt = CreateSuppliersSchema();
+            bool loadedFromApi = false;
+
+            try
+            {
+                HttpResponseMessage response = await client.GetAsync("https://localhost:7032/api/Supplier/GetAllSuppliers");
+                if (response.IsSuccessStatusCode)
+                {
+                    string json = await response.Content.ReadAsStringAsync();
+                    var suppliers = JsonConvert.DeserializeObject<List<SupplierApiItem>>(json);
+
+                    if (suppliers != null && suppliers.Count > 0)
+                    {
+                        foreach (var s in suppliers)
+                        {
+                            string status = string.IsNullOrWhiteSpace(s.Status) ? "Pending" : s.Status;
+                            string category = string.IsNullOrWhiteSpace(s.Category) ? "General Supply" : s.Category;
+                            dt.Rows.Add(
+                                s.SupplierID.ToString(),
+                                s.SupplierNIC ?? "",
+                                s.SupplierName ?? "",
+                                category,
+                                s.SupplierPhoneNo ?? "",
+                                status
+                            );
+                        }
+                        loadedFromApi = true;
+                    }
+                }
+            }
+            catch
+            {
+                loadedFromApi = false;
+            }
+
+            SuppliersTable = loadedFromApi ? dt : CreateSampleSuppliers();
+            BindGrids();
         }
 
         protected void btnProfile_Click(object sender, EventArgs e)
@@ -116,7 +173,7 @@ namespace AgriConnect.WebForms
             lblStatusMessage.Text = message;
         }
 
-        private DataTable CreateSampleSuppliers()
+        private DataTable CreateSuppliersSchema()
         {
             DataTable dt = new DataTable();
             dt.Columns.Add("SupplierID");
@@ -125,7 +182,12 @@ namespace AgriConnect.WebForms
             dt.Columns.Add("Category");
             dt.Columns.Add("PhoneNo");
             dt.Columns.Add("Status");
+            return dt;
+        }
 
+        private DataTable CreateSampleSuppliers()
+        {
+            DataTable dt = CreateSuppliersSchema();
             dt.Rows.Add("301", "954567890V", "GreenSeed Supplies", "Fertilizer & Seeds", "0759988776", "Pending");
             dt.Rows.Add("302", "921122334V", "Lanka Agro Traders", "Crop Protection", "0774455667", "Pending");
             return dt;

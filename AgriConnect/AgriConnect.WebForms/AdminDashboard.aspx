@@ -1,4 +1,4 @@
-﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="AdminDashboard.aspx.cs" Inherits="AgriConnect.WebForms.AdminDashboard" %>
+﻿<%@ Page Language="C#" AutoEventWireup="true" Async="true" CodeBehind="AdminDashboard.aspx.cs" Inherits="AgriConnect.WebForms.AdminDashboard" %>
 
 <!DOCTYPE html>
 
@@ -232,6 +232,58 @@
             background-color: #398653;
         }
 
+        /* AUDIT LOG FORM */
+        .audit-form-box {
+            background-color: #f9fcf9;
+            border: 1px solid #d8e9da;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 22px;
+        }
+
+        .audit-field {
+            margin-bottom: 15px;
+        }
+
+        .audit-field label {
+            display: block;
+            font-weight: bold;
+            color: #123c2c;
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+
+        .audit-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #c4d8cb;
+            border-radius: 6px;
+            font-size: 14px;
+            color: #263b2e;
+            background-color: #ffffff;
+        }
+
+        .audit-input[readonly] {
+            background-color: #eef5ef;
+            color: #4f6357;
+            font-weight: bold;
+        }
+
+        .save-audit-btn {
+            background-color: #174d32;
+            color: #ffffff;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .save-audit-btn:hover {
+            background-color: #398653;
+        }
+
         .grid-table {
             width: 100%;
             border-collapse: collapse;
@@ -350,6 +402,9 @@
             </asp:LinkButton>
             <asp:LinkButton ID="lnkRequests" runat="server" CssClass="nav-link" CommandArgument="Requests" OnClick="Navigate_Click">
                 📨 Supply Requests
+            </asp:LinkButton>
+            <asp:LinkButton ID="lnkAuditLog" runat="server" CssClass="nav-link" CommandArgument="AuditLog" OnClick="Navigate_Click">
+                📝 Audit Log
             </asp:LinkButton>
 
             <div class="menu-title">Account</div>
@@ -479,6 +534,14 @@
                                 View Requests →
                             </asp:LinkButton>
                         </div>
+
+                        <div class="management-item">
+                            <h3>📝 Audit Log</h3>
+                            <p>Record and view system activity logs in the database.</p>
+                            <asp:LinkButton ID="btnViewAuditLog" runat="server" CssClass="detail-link" CommandArgument="AuditLog" OnClick="Navigate_Click">
+                                Open Audit Log →
+                            </asp:LinkButton>
+                        </div>
                     </div>
                 </div>
             </asp:Panel>
@@ -493,7 +556,36 @@
                         <asp:Button ID="btnBackToDashboard" runat="server" Text="← Back to Dashboard" CssClass="back-btn" CommandArgument="Dashboard" OnClick="Navigate_Click" />
                     </div>
 
-                    <asp:GridView ID="gvSectionData" runat="server" CssClass="grid-table" AutoGenerateColumns="true" EmptyDataText="No records available for UI preview.">
+                    <!-- AUDIT LOG ENTRY FORM -->
+                    <asp:Panel ID="pnlAuditLogForm" runat="server" Visible="false" CssClass="audit-form-box">
+                        <div class="audit-field">
+                            <label>Timestamp</label>
+                            <asp:TextBox ID="txtAuditTimestamp" runat="server" ReadOnly="true" CssClass="audit-input"></asp:TextBox>
+                        </div>
+
+                        <div class="audit-field">
+                            <label>Target Service</label>
+                            <asp:DropDownList ID="ddlTargetService" runat="server" CssClass="audit-input">
+                                <asp:ListItem Text="-- Select Target Service --" Value="" />
+                                <asp:ListItem Text="Farmer" Value="Farmer" />
+                                <asp:ListItem Text="Officer" Value="Officer" />
+                                <asp:ListItem Text="Order" Value="Order" />
+                                <asp:ListItem Text="Supplier" Value="Supplier" />
+                                <asp:ListItem Text="Supplier Request" Value="Supplier Request" />
+                                <asp:ListItem Text="Quotation" Value="Quotation" />
+                            </asp:DropDownList>
+                        </div>
+
+                        <div class="audit-field">
+                            <label>Remarks</label>
+                            <asp:TextBox ID="txtAuditRemarks" runat="server" TextMode="MultiLine" Rows="3" placeholder="Type remarks here..." CssClass="audit-input"></asp:TextBox>
+                        </div>
+
+                        <asp:Button ID="btnSaveAuditLog" runat="server" Text="Save" CssClass="save-audit-btn" CausesValidation="false" OnClick="btnSaveAuditLog_Click" />
+                        <asp:Label ID="lblAuditStatus" runat="server" style="margin-left: 14px; font-weight: bold; font-size: 14px;"></asp:Label>
+                    </asp:Panel>
+
+                    <asp:GridView ID="gvSectionData" runat="server" CssClass="grid-table" AutoGenerateColumns="true" EmptyDataText="No records found.">
                     </asp:GridView>
                 </div>
             </asp:Panel>
