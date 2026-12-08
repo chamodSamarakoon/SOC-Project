@@ -14,7 +14,7 @@
         }
 
         .dashboard-container {
-            max-width: 960px;
+            max-width: 1020px;
             margin: 0 auto;
             background-color: #ffffff;
             padding: 30px;
@@ -157,16 +157,17 @@
         .btn-decline:hover {
             background-color: #a93226;
         }
+
         .grid-table td:last-child,
         .grid-table th:last-child {
-        white-space: nowrap;
-         }
+            white-space: nowrap;
+        }
 
-.grid-table td:last-child .btn-approve,
-.grid-table td:last-child .btn-decline {
-    display: inline-block;
-    margin-bottom: 0;
-}
+        .grid-table td:last-child .btn-approve,
+        .grid-table td:last-child .btn-decline {
+            display: inline-block;
+            margin-bottom: 0;
+        }
     </style>
 </head>
 <body>
@@ -192,21 +193,22 @@
 
             <asp:Label ID="lblStatusMessage" runat="server" CssClass="status-banner"></asp:Label>
 
-            <!-- 1. SUPPLIER MANAGEMENT -->
+            <!-- 1. SUPPLY REQUESTS MANAGEMENT -->
             <div class="section-box">
-                <h2>Supplier Management</h2>
-                <p class="section-desc">Review supplier registrations and approve or decline supplier accounts.</p>
+                <h2>Supply Requests Management</h2>
+                <p class="section-desc">Review submitted farmer supply requests and approve or decline them.</p>
 
                 <asp:GridView ID="gvSuppliers" runat="server" CssClass="grid-table"
-                    AutoGenerateColumns="false" DataKeyNames="SupplierID"
+                    AutoGenerateColumns="false" DataKeyNames="RequestID"
+                    EmptyDataText="No supply requests found."
                     OnRowCommand="gvSuppliers_RowCommand">
                     <Columns>
                         <asp:BoundField DataField="RequestID" HeaderText="Request ID" />
-                        <asp:BoundField DataField="NIC" HeaderText="NIC" />
-                        <asp:BoundField DataField="SupplierName" HeaderText="Supplier Name" />
-                        <asp:BoundField DataField="Quation" HeaderText="Quation" />
+                        <asp:BoundField DataField="NIC" HeaderText="Farmer NIC" />
+                        <asp:BoundField DataField="ItemName" HeaderText="Item / Supply" />
+                        <asp:BoundField DataField="Quantity" HeaderText="Quantity" />
                         <asp:BoundField DataField="Location" HeaderText="Location" />
-                        <asp:BoundField DataField="RequestDate" HeaderText="RequestDate" />
+                        <asp:BoundField DataField="RequestDate" HeaderText="Request Date" />
                         <asp:BoundField DataField="Status" HeaderText="Status" />
                         <asp:TemplateField HeaderText="Action">
                             <ItemTemplate>
@@ -229,6 +231,7 @@
 
                 <asp:GridView ID="gvQuotations" runat="server" CssClass="grid-table"
                     AutoGenerateColumns="false" DataKeyNames="QuotationID"
+                    EmptyDataText="No supplier quotations found."
                     OnRowCommand="gvQuotations_RowCommand">
                     <Columns>
                         <asp:BoundField DataField="QuotationID" HeaderText="Quotation ID" />
