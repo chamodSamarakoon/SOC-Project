@@ -519,5 +519,10 @@ namespace AgriConnect.Desktop
             txtUnitPrice.Clear();
             selectedRowIndex = -1;
         }
+
+        private void ManageInventoryForm_Load(object sender, EventArgs e)
+        {
+
+        }
     }
 }
