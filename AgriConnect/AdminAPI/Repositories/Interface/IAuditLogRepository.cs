@@ -5,7 +5,7 @@ namespace AdminAPI.Repositories.Interface
 {
     public interface IAuditLogRepository
     {
-        List<AuditLogDto> GetAuditLogs();
+        List<AuditLog> GetAuditLogs();
         string AddAuditLog(AuditLogDto auditLog);
         string UpdateAuditLog(AuditLogUpdateDto auditLog);
     }

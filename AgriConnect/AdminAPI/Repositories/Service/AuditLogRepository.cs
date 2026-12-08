@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace AdminAPI.Repositories.Service
 {
-    public class AuditLogRepository
+    public class AuditLogRepository : IAuditLogRepository
     {
         private readonly AgriConnectDBContext _context;
 
@@ -26,7 +26,7 @@ namespace AdminAPI.Repositories.Service
             {
                 TimeStamp = auditLogDto.TimeStamp,
                 TargetService = auditLogDto.TargetService,
-                Remark = auditLogDto.Remark
+                Remarks = auditLogDto.Remarks
             };
             _context.AuditLogs.Add(auditLog);
             _context.SaveChanges();
@@ -43,7 +43,7 @@ namespace AdminAPI.Repositories.Service
 
             auditLog.TimeStamp = auditLogDto.TimeStamp;
             auditLog.TargetService = auditLogDto.TargetService;
-            auditLog.Remark = auditLogDto.Remark;
+            auditLog.Remarks = auditLogDto.Remarks;
 
             _context.SaveChanges();
             return "Audit log updated successfully.";

@@ -27,9 +27,9 @@ namespace FarmerAPI.Repositories.Services
                 ItemName = supplyReq.ItemName,
                 Quantity = supplyReq.Quantity,
                 Location = supplyReq.Location,
-                DeliveryDate = supplyReq.DeliveryDate,
-                RequestDate = supplyReq.RequestDate,
-                RequestStatus = supplyReq.RequestStatus
+                PreferredDate = supplyReq.PreferredDate,
+                RequestStatus = supplyReq.RequestStatus,
+                FarmerNIC = supplyReq.FarmerNIC,
             };
 
             _context.SupplyRequest.Add(SupplyRequest);

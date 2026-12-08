@@ -17,7 +17,7 @@ namespace SupplierAPI.Repositories.Services
 
         public List<Quotation> GetQuotationDetails()
         {
-            return _context.QuotationDetails.ToList();
+            return _context.Quotation.ToList();
         }
 
         public string AddQuotation(QuotationDto quotation)
@@ -31,14 +31,14 @@ namespace SupplierAPI.Repositories.Services
                 DeliveryDate = quotation.DeliveryDate,
                 QuotationStatus = quotation.QuotationStatus
             };
-            _context.QuotationDetails.Add(newQuotation);
+            _context.Quotation.Add(newQuotation);
             _context.SaveChanges();
             return "Quotation added successfully";
         }
 
         public string UpdateQuotation(QuotationUpdateDto quotation)
         {
-            var Quotation = _context.QuotationDetails.FirstOrDefault(q => q.QuotationID == quotation.QuotationID);
+            var Quotation = _context.Quotation.FirstOrDefault(q => q.QuotationID == quotation.QuotationID);
             if (Quotation == null)
             {
                 return "Quotation not found";

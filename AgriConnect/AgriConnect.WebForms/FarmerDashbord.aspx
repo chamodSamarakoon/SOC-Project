@@ -136,9 +136,9 @@
             </div>
 
             <div class="form-group">
-                <label>Quantity (kg / units)</label>
+                <label>Quantity (grams)</label>
                 <asp:TextBox ID="txtQuantity" runat="server" CssClass="form-control"
-                    placeholder="e.g., 50 kg"></asp:TextBox>
+                    placeholder="please enter in grams (e.g., 5000)"></asp:TextBox>
             </div>
 
             <div class="form-group">
@@ -148,8 +148,8 @@
             </div>
 
             <div class="form-group">
-                <label>Request Date</label>
-                <asp:TextBox ID="txtRequestDate" runat="server" CssClass="form-control"
+                <label>Preferred Date</label>
+                <asp:TextBox ID="txtPreferredDate" runat="server" CssClass="form-control"
                     TextMode="Date"></asp:TextBox>
             </div>
 
@@ -162,7 +162,7 @@
 
             <h3>My Supply Requests</h3>
             <asp:GridView ID="gvSupplyRequests" runat="server" AutoGenerateColumns="true"
-                CssClass="form-control" EmptyDataText="No supply requests submitted yet.">
+                CssClass="form-control" EmptyDataText="No supply requests submitted yet." OnSelectedIndexChanged="gvSupplyRequests_SelectedIndexChanged">
             </asp:GridView>
         </div>
     </form>

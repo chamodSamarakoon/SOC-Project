@@ -15,6 +15,7 @@ builder.Services.AddDbContext<AgriConnectDBContext>(options =>
 
 builder.Services.AddScoped<AgriConnectDBContext>();
 builder.Services.AddScoped<IAdminRepository, AdminRepository>();
+builder.Services.AddScoped<IAuditLogRepository, AuditLogRepository>();
 
 var app = builder.Build();
 

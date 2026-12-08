@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
-using System.Data.SqlClient;
 using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
@@ -27,6 +26,7 @@ namespace AgriConnect.WebForms
             public string Quantity { get; set; }
             public string Location { get; set; }
             public string RequestDate { get; set; }
+            public string PreferredDate { get; set; }
             public string Status { get; set; }
             public string RequestStatus { get; set; }
         }
@@ -56,6 +56,27 @@ namespace AgriConnect.WebForms
             set { ViewState["QuotationsTable"] = value; }
         }
 
+        private string FarmerApiBaseUrl
+        {
+            get { return GetBaseUrl("FarmerApiBaseUrl", "https://localhost:7184/"); }
+        }
+
+        private string SupplierApiBaseUrl
+        {
+            get { return GetBaseUrl("SupplierApiBaseUrl", "https://localhost:7032/"); }
+        }
+
+        private string OfficerApiBaseUrl
+        {
+            get { return GetBaseUrl("OfficerApiBaseUrl", "https://localhost:7227/"); }
+        }
+
+        static OfficerDashboard()
+        {
+            System.Net.ServicePointManager.ServerCertificateValidationCallback +=
+                (sender, cert, chain, sslPolicyErrors) => true;
+        }
+
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
@@ -64,13 +85,11 @@ namespace AgriConnect.WebForms
             }
         }
 
-        private string GetConnectionString()
+        private string GetBaseUrl(string appSettingKey, string fallbackUrl)
         {
-            var conn = ConfigurationManager.ConnectionStrings["AgriConnectDB"]
-                ?? ConfigurationManager.ConnectionStrings["Farmer_DBConnection"]
-                ?? ConfigurationManager.ConnectionStrings["DefaultConnection"];
-
-            return conn != null ? conn.ConnectionString : string.Empty;
+            string val = ConfigurationManager.AppSettings[appSettingKey];
+            string target = string.IsNullOrWhiteSpace(val) ? fallbackUrl : val.Trim();
+            return target.TrimEnd('/') + "/";
         }
 
         private async Task LoadDashboardDataAsync()
@@ -84,12 +103,11 @@ namespace AgriConnect.WebForms
         {
             DataTable dt = CreateSupplyRequestsSchema();
 
-            // 1) Try SupplierRequest API endpoints first
             string[] apiUrls = new string[]
             {
-                "https://localhost:7032/api/Supplier/GetAllSupplierRequests",
-                "https://localhost:7032/api/SupplierRequest/GetAll",
-                "https://localhost:7184/api/Farmer/GetAllSupplyRequests"
+                FarmerApiBaseUrl + "api/SupplyReq/GetSupplyReqDetails",
+                SupplierApiBaseUrl + "api/Supplier/GetAllSupplierRequests",
+                FarmerApiBaseUrl + "api/Farmer/GetAllSupplyRequests"
             };
 
             foreach (string url in apiUrls)
@@ -101,16 +119,17 @@ namespace AgriConnect.WebForms
                     {
                         string json = await response.Content.ReadAsStringAsync();
                         var items = JsonConvert.DeserializeObject<List<SupplyRequestApiItem>>(json);
-                        if (items != null && items.Count > 0)
+                        if (items != null)
                         {
                             foreach (var r in items)
                             {
                                 int id = r.RequestID > 0 ? r.RequestID : r.SupplierRequestID;
                                 string nic = !string.IsNullOrWhiteSpace(r.FarmerNIC) ? r.FarmerNIC : (r.NIC ?? "");
                                 string item = !string.IsNullOrWhiteSpace(r.ItemName) ? r.ItemName : (r.Item ?? "");
-                                string status = !string.IsNullOrWhiteSpace(r.Status)
-                                    ? r.Status
-                                    : (!string.IsNullOrWhiteSpace(r.RequestStatus) ? r.RequestStatus : "Pending");
+                                string rawDate = !string.IsNullOrWhiteSpace(r.RequestDate) ? r.RequestDate : r.PreferredDate;
+                                string status = !string.IsNullOrWhiteSpace(r.RequestStatus)
+                                    ? r.RequestStatus
+                                    : (!string.IsNullOrWhiteSpace(r.Status) ? r.Status : "Pending");
 
                                 dt.Rows.Add(
                                     id > 0 ? id.ToString() : "",
@@ -118,7 +137,7 @@ namespace AgriConnect.WebForms
                                     item,
                                     r.Quantity ?? "",
                                     r.Location ?? "",
-                                    FormatDateString(r.RequestDate),
+                                    FormatDateString(rawDate),
                                     status
                                 );
                             }
@@ -130,79 +149,22 @@ namespace AgriConnect.WebForms
                 }
                 catch
                 {
-                    // Try next API or fall back to SQL database
+                    // Try next API endpoint
                 }
             }
 
-            // 2) Fallback: load directly from SupplierRequest / SupplyRequests table in SQL DB
-            LoadSupplyRequestsFromDb(dt);
             SupplyRequestsTable = dt;
-        }
-
-        private void LoadSupplyRequestsFromDb(DataTable dt)
-        {
-            string connStr = GetConnectionString();
-            if (string.IsNullOrWhiteSpace(connStr))
-                return;
-
-            string[] queries = new string[]
-            {
-                "SELECT * FROM SupplierRequest ORDER BY 1 DESC",
-                "SELECT * FROM SupplierRequests ORDER BY 1 DESC",
-                "SELECT * FROM SupplyRequests ORDER BY 1 DESC"
-            };
-
-            foreach (string query in queries)
-            {
-                try
-                {
-                    using (SqlConnection conn = new SqlConnection(connStr))
-                    using (SqlCommand cmd = new SqlCommand(query, conn))
-                    {
-                        conn.Open();
-                        using (SqlDataReader reader = cmd.ExecuteReader())
-                        {
-                            while (reader.Read())
-                            {
-                                string idVal = GetColumnValue(reader, "RequestID", "SupplierRequestID", "Id");
-                                string nicVal = GetColumnValue(reader, "FarmerNIC", "NIC");
-                                string itemVal = GetColumnValue(reader, "ItemName", "Item", "CropName", "SupplyItem");
-                                string qtyVal = GetColumnValue(reader, "Quantity", "Qty");
-                                string locVal = GetColumnValue(reader, "Location", "Address");
-                                string dateVal = FormatDateString(GetColumnValue(reader, "RequestDate", "CreatedDate", "Date"));
-                                string statusVal = GetColumnValue(reader, "Status", "RequestStatus");
-
-                                dt.Rows.Add(
-                                    idVal,
-                                    nicVal,
-                                    itemVal,
-                                    qtyVal,
-                                    locVal,
-                                    dateVal,
-                                    string.IsNullOrWhiteSpace(statusVal) ? "Pending" : statusVal
-                                );
-                            }
-                            return;
-                        }
-                    }
-                }
-                catch
-                {
-                    // Try next table name variation
-                }
-            }
         }
 
         private async Task LoadQuotationsAsync()
         {
             DataTable dt = CreateQuotationsSchema();
 
-            // 1) Try Quotation API endpoints first
             string[] apiUrls = new string[]
             {
-                "https://localhost:7032/api/Supplier/GetAllQuotations",
-                "https://localhost:7032/api/Quotation/GetAllQuotations",
-                "https://localhost:7227/api/Officer/GetAllQuotations"
+                SupplierApiBaseUrl + "api/Supplier/GetAllQuotations",
+                SupplierApiBaseUrl + "api/Quotation/GetAllQuotations",
+                OfficerApiBaseUrl + "api/Officer/GetAllQuotations"
             };
 
             foreach (string url in apiUrls)
@@ -214,7 +176,7 @@ namespace AgriConnect.WebForms
                     {
                         string json = await response.Content.ReadAsStringAsync();
                         var items = JsonConvert.DeserializeObject<List<QuotationApiItem>>(json);
-                        if (items != null && items.Count > 0)
+                        if (items != null)
                         {
                             foreach (var q in items)
                             {
@@ -241,156 +203,64 @@ namespace AgriConnect.WebForms
                 }
                 catch
                 {
-                    // Try next API or fall back to SQL database
+                    // Try next API endpoint
                 }
             }
 
-            // 2) Fallback: load directly from Quotations table in SQL DB
-            LoadQuotationsFromDb(dt);
             QuotationsTable = dt;
         }
 
-        private void LoadQuotationsFromDb(DataTable dt)
+        private async Task<bool> UpdateSupplyRequestStatusViaApiAsync(string requestId, string newStatus)
         {
-            string connStr = GetConnectionString();
-            if (string.IsNullOrWhiteSpace(connStr))
-                return;
-
-            string[] queries = new string[]
-            {
-                "SELECT * FROM Quotations ORDER BY 1 DESC",
-                "SELECT * FROM Quotation ORDER BY 1 DESC"
-            };
-
-            foreach (string query in queries)
-            {
-                try
-                {
-                    using (SqlConnection conn = new SqlConnection(connStr))
-                    using (SqlCommand cmd = new SqlCommand(query, conn))
-                    {
-                        conn.Open();
-                        using (SqlDataReader reader = cmd.ExecuteReader())
-                        {
-                            while (reader.Read())
-                            {
-                                string idVal = GetColumnValue(reader, "QuotationID", "Id");
-                                string supplierVal = GetColumnValue(reader, "SupplierName", "Supplier", "SupplierNIC");
-                                string itemVal = GetColumnValue(reader, "Item", "ItemName", "Product");
-                                string priceVal = GetColumnValue(reader, "QuotedPrice", "Price", "Amount", "TotalPrice");
-                                string dateVal = FormatDateString(GetColumnValue(reader, "DeliveryDate", "QuotationDate", "CreatedDate"));
-                                string statusVal = GetColumnValue(reader, "Status", "QuotationStatus");
-
-                                dt.Rows.Add(
-                                    idVal,
-                                    supplierVal,
-                                    itemVal,
-                                    priceVal,
-                                    dateVal,
-                                    string.IsNullOrWhiteSpace(statusVal) ? "Pending" : statusVal
-                                );
-                            }
-                            return;
-                        }
-                    }
-                }
-                catch
-                {
-                    // Try next table name variation
-                }
-            }
-        }
-
-        private bool UpdateSupplyRequestStatusInDb(string requestId, string newStatus)
-        {
-            string connStr = GetConnectionString();
-            if (string.IsNullOrWhiteSpace(connStr) || string.IsNullOrWhiteSpace(requestId))
+            if (string.IsNullOrWhiteSpace(requestId) || !int.TryParse(requestId, out int parsedId))
                 return false;
 
-            string[] queries = new string[]
+            try
             {
-                "UPDATE SupplierRequest SET Status = @Status WHERE RequestID = @ID",
-                "UPDATE SupplierRequest SET RequestStatus = @Status WHERE RequestID = @ID",
-                "UPDATE SupplierRequest SET Status = @Status WHERE SupplierRequestID = @ID",
-                "UPDATE SupplierRequests SET Status = @Status WHERE RequestID = @ID",
-                "UPDATE SupplyRequests SET Status = @Status WHERE RequestID = @ID"
-            };
+                var payload = new
+                {
+                    RequestID = parsedId,
+                    RequestStatus = newStatus,
+                    Status = newStatus
+                };
 
-            foreach (string query in queries)
-            {
-                try
-                {
-                    using (SqlConnection conn = new SqlConnection(connStr))
-                    using (SqlCommand cmd = new SqlCommand(query, conn))
-                    {
-                        cmd.Parameters.AddWithValue("@Status", newStatus);
-                        cmd.Parameters.AddWithValue("@ID", requestId);
-                        conn.Open();
-                        int affected = cmd.ExecuteNonQuery();
-                        if (affected > 0)
-                            return true;
-                    }
-                }
-                catch
-                {
-                    // Try next variation
-                }
+                string json = JsonConvert.SerializeObject(payload);
+                var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+                // Matches SupplyReqController [HttpPut("UpdateSupplyReq")]
+                HttpResponseMessage response = await client.PutAsync(FarmerApiBaseUrl + "api/SupplyReq/UpdateSupplyReq", content);
+                return response.IsSuccessStatusCode;
             }
-
-            return false;
+            catch
+            {
+                return false;
+            }
         }
 
-        private bool UpdateQuotationStatusInDb(string quotationId, string newStatus)
+        private async Task<bool> UpdateQuotationStatusViaApiAsync(string quotationId, string newStatus)
         {
-            string connStr = GetConnectionString();
-            if (string.IsNullOrWhiteSpace(connStr) || string.IsNullOrWhiteSpace(quotationId))
+            if (string.IsNullOrWhiteSpace(quotationId) || !int.TryParse(quotationId, out int parsedId))
                 return false;
 
-            string[] queries = new string[]
+            try
             {
-                "UPDATE Quotations SET Status = @Status WHERE QuotationID = @ID",
-                "UPDATE Quotations SET QuotationStatus = @Status WHERE QuotationID = @ID",
-                "UPDATE Quotation SET Status = @Status WHERE QuotationID = @ID"
-            };
+                var payload = new
+                {
+                    QuotationID = parsedId,
+                    Status = newStatus
+                };
 
-            foreach (string query in queries)
-            {
-                try
-                {
-                    using (SqlConnection conn = new SqlConnection(connStr))
-                    using (SqlCommand cmd = new SqlCommand(query, conn))
-                    {
-                        cmd.Parameters.AddWithValue("@Status", newStatus);
-                        cmd.Parameters.AddWithValue("@ID", quotationId);
-                        conn.Open();
-                        int affected = cmd.ExecuteNonQuery();
-                        if (affected > 0)
-                            return true;
-                    }
-                }
-                catch
-                {
-                    // Try next variation
-                }
+                string json = JsonConvert.SerializeObject(payload);
+                var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+                // Adjust route to match your Quotation controller update endpoint
+                HttpResponseMessage response = await client.PutAsync(SupplierApiBaseUrl + "api/Quotation/UpdateQuotationStatus", content);
+                return response.IsSuccessStatusCode;
             }
-
-            return false;
-        }
-
-        private string GetColumnValue(SqlDataReader reader, params string[] candidates)
-        {
-            for (int i = 0; i < reader.FieldCount; i++)
+            catch
             {
-                string colName = reader.GetName(i);
-                foreach (var c in candidates)
-                {
-                    if (string.Equals(colName, c, StringComparison.OrdinalIgnoreCase))
-                    {
-                        return reader.IsDBNull(i) ? "" : reader.GetValue(i).ToString();
-                    }
-                }
+                return false;
             }
-            return "";
         }
 
         private string FormatDateString(string rawDate)
@@ -432,14 +302,19 @@ namespace AgriConnect.WebForms
         protected void gvSuppliers_RowCommand(object sender, GridViewCommandEventArgs e)
         {
             string targetId = e.CommandArgument.ToString();
-            DataTable dt = SupplyRequestsTable;
-            if (dt == null) return;
-
             string newStatus = e.CommandName == "ApproveSupplier" ? "Approved" :
                                e.CommandName == "DeclineSupplier" ? "Declined" : null;
             if (newStatus == null) return;
 
-            bool dbUpdated = UpdateSupplyRequestStatusInDb(targetId, newStatus);
+            RegisterAsyncTask(new PageAsyncTask(() => HandleSupplyRequestCommandAsync(targetId, newStatus)));
+        }
+
+        private async Task HandleSupplyRequestCommandAsync(string targetId, string newStatus)
+        {
+            DataTable dt = SupplyRequestsTable;
+            if (dt == null) return;
+
+            bool apiUpdated = await UpdateSupplyRequestStatusViaApiAsync(targetId, newStatus);
 
             foreach (DataRow row in dt.Rows)
             {
@@ -451,9 +326,9 @@ namespace AgriConnect.WebForms
             }
 
             ShowStatus(
-                dbUpdated
-                    ? "Supply Request " + targetId + " has been " + newStatus + " (saved to database)."
-                    : "Supply Request " + targetId + " marked as " + newStatus + ".",
+                apiUpdated
+                    ? "Supply Request " + targetId + " has been " + newStatus + " via API."
+                    : "Supply Request " + targetId + " marked as " + newStatus + " (API update failed).",
                 newStatus == "Declined"
             );
 
@@ -464,14 +339,19 @@ namespace AgriConnect.WebForms
         protected void gvQuotations_RowCommand(object sender, GridViewCommandEventArgs e)
         {
             string quotationId = e.CommandArgument.ToString();
-            DataTable dt = QuotationsTable;
-            if (dt == null) return;
-
             string newStatus = e.CommandName == "ApproveQuotation" ? "Approved" :
                                e.CommandName == "DeclineQuotation" ? "Declined" : null;
             if (newStatus == null) return;
 
-            bool dbUpdated = UpdateQuotationStatusInDb(quotationId, newStatus);
+            RegisterAsyncTask(new PageAsyncTask(() => HandleQuotationCommandAsync(quotationId, newStatus)));
+        }
+
+        private async Task HandleQuotationCommandAsync(string quotationId, string newStatus)
+        {
+            DataTable dt = QuotationsTable;
+            if (dt == null) return;
+
+            bool apiUpdated = await UpdateQuotationStatusViaApiAsync(quotationId, newStatus);
 
             foreach (DataRow row in dt.Rows)
             {
@@ -483,9 +363,9 @@ namespace AgriConnect.WebForms
             }
 
             ShowStatus(
-                dbUpdated
-                    ? "Quotation " + quotationId + " has been " + newStatus + " (saved to database)."
-                    : "Quotation " + quotationId + " marked as " + newStatus + ".",
+                apiUpdated
+                    ? "Quotation " + quotationId + " has been " + newStatus + " via API."
+                    : "Quotation " + quotationId + " marked as " + newStatus + " (API update failed).",
                 newStatus == "Declined"
             );
 

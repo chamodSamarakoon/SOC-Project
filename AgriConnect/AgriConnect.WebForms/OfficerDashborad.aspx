@@ -206,7 +206,7 @@
                         <asp:BoundField DataField="RequestID" HeaderText="Request ID" />
                         <asp:BoundField DataField="NIC" HeaderText="Farmer NIC" />
                         <asp:BoundField DataField="ItemName" HeaderText="Item / Supply" />
-                        <asp:BoundField DataField="Quantity" HeaderText="Quantity" />
+                        <asp:BoundField DataField="Quantity" HeaderText="Quantity (g)" />
                         <asp:BoundField DataField="Location" HeaderText="Location" />
                         <asp:BoundField DataField="RequestDate" HeaderText="Request Date" />
                         <asp:BoundField DataField="Status" HeaderText="Status" />

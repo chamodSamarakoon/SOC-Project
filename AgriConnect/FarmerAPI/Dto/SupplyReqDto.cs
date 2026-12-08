@@ -6,8 +6,8 @@
         public string? ItemName { get; set; }
         public int? Quantity { get; set; }
         public string? Location { get; set; }
-        public DateTime? DeliveryDate { get; set; }
-        public DateTime? RequestDate { get; set; }
+        public DateTime? PreferredDate { get; set; }
         public string? RequestStatus { get; set; }
+        public string? FarmerNIC { get; set; }
     }
 }
