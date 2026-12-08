@@ -60,6 +60,15 @@ namespace AgriConnect.WebForms
         protected global::System.Web.UI.WebControls.GridView gvAllRequests;
 
         /// <summary>
+        /// txtQuoteRequestId control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.TextBox txtQuoteRequestId;
+
+        /// <summary>
         /// txtQuoteItem control.
         /// </summary>
         /// <remarks>
@@ -67,6 +76,15 @@ namespace AgriConnect.WebForms
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.TextBox txtQuoteItem;
+
+        /// <summary>
+        /// txtQuoteQuantity control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.TextBox txtQuoteQuantity;
 
         /// <summary>
         /// txtQuotePrice control.

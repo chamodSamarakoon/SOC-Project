@@ -191,6 +191,14 @@ namespace AgriConnect.WebForms
             if (string.IsNullOrEmpty(ApiBaseUrl))
                 return;
 
+            string currentNic = CurrentFarmerNIC;
+            if (string.IsNullOrEmpty(currentNic))
+            {
+                gvSupplyRequests.DataSource = null;
+                gvSupplyRequests.DataBind();
+                return;
+            }
+
             try
             {
                 string url = ApiBaseUrl + "api/SupplyReq/GetSupplyReqDetails";
@@ -208,6 +216,13 @@ namespace AgriConnect.WebForms
 
                 foreach (var r in rows)
                 {
+                    // Only show requests belonging to the currently logged-in farmer
+                    if (string.IsNullOrWhiteSpace(r.FarmerNIC) ||
+                        !string.Equals(r.FarmerNIC.Trim(), currentNic, StringComparison.OrdinalIgnoreCase))
+                    {
+                        continue;
+                    }
+
                     string prefDate = DateTime.TryParse(r.PreferredDate, out DateTime parsed)
                         ? parsed.ToString("yyyy-MM-dd")
                         : r.PreferredDate;

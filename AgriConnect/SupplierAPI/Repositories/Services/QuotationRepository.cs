@@ -24,9 +24,10 @@ namespace SupplierAPI.Repositories.Services
         {
             var newQuotation = new Quotation
             {
-                QuotationID = quotation.QuotationID,
+                RequestID = quotation.RequestID,
+                SupplierNIC = quotation.SupplierNIC,
                 ItemName = quotation.ItemName,
-                Quantity= quotation.Quantity,
+                Quantity = quotation.Quantity,
                 Price = quotation.Price,
                 DeliveryDate = quotation.DeliveryDate,
                 QuotationStatus = quotation.QuotationStatus

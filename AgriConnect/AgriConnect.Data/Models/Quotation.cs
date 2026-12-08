@@ -4,6 +4,8 @@ namespace AgriConnect.Data.Models
 {
     public class Quotation
     {
+        public int RequestID { get; set; }
+        public string? SupplierNIC { get; set; }
         public int QuotationID { get; set; }
         public string? ItemName { get; set; }
         public int? Quantity { get; set; }

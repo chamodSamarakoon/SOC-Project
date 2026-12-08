@@ -15,6 +15,7 @@ builder.Services.AddDbContext<AgriConnectDBContext>(options =>
 
 builder.Services.AddScoped<AgriConnectDBContext>();
 builder.Services.AddScoped<IOfficerRepository, OfficerRepository>();
+builder.Services.AddScoped<IVerificationRepository, VerificationRepository>();
 
 var app = builder.Build();
 

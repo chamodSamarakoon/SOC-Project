@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
 using System.Diagnostics;
@@ -88,14 +87,12 @@ namespace AgriConnect.WebForms
             dt.Columns.Add("RequestID", typeof(int));
             dt.Columns.Add("FarmerNIC", typeof(string));
             dt.Columns.Add("Item", typeof(string));
-            dt.Columns.Add("Quantity", typeof(int));
+            dt.Columns.Add("Quantity", typeof(string));
             dt.Columns.Add("Location", typeof(string));
             dt.Columns.Add("PreferredDate", typeof(string));
-            dt.Columns.Add("Status", typeof(string));
 
             try
             {
-                // Adjust route if your supply requests endpoint uses a different action name
                 HttpResponseMessage response = await _httpClient.GetAsync(FarmerApiBaseUrl + "api/SupplyReq/GetSupplyReqDetails");
                 if (response.IsSuccessStatusCode)
                 {
@@ -104,6 +101,16 @@ namespace AgriConnect.WebForms
 
                     foreach (var r in rows)
                     {
+                        string statusVal = !string.IsNullOrWhiteSpace(r.RequestStatus)
+                            ? r.RequestStatus.Trim()
+                            : (r.Status ?? "").Trim();
+
+                        // Only show supply requests approved by the officer
+                        if (!string.Equals(statusVal, "Approved", StringComparison.OrdinalIgnoreCase))
+                        {
+                            continue;
+                        }
+
                         string prefDate = DateTime.TryParse(r.PreferredDate, out DateTime parsed)
                             ? parsed.ToString("yyyy-MM-dd")
                             : (r.PreferredDate ?? "");
@@ -112,10 +119,9 @@ namespace AgriConnect.WebForms
                             r.RequestID,
                             r.FarmerNIC ?? "",
                             r.ItemName ?? "",
-                            r.Quantity,
+                            r.Quantity ?? "",
                             r.Location ?? "",
-                            prefDate,
-                            string.IsNullOrWhiteSpace(r.RequestStatus) ? (r.Status ?? "Pending") : r.RequestStatus
+                            prefDate
                         );
                     }
                 }
@@ -137,15 +143,23 @@ namespace AgriConnect.WebForms
         {
             DataTable dt = new DataTable();
             dt.Columns.Add("QuotationID", typeof(int));
-            dt.Columns.Add("Supplier", typeof(string));
-            dt.Columns.Add("Item", typeof(string));
+            dt.Columns.Add("RequestID", typeof(int));
+            dt.Columns.Add("ItemName", typeof(string));
+            dt.Columns.Add("Quantity", typeof(string));
             dt.Columns.Add("Price", typeof(string));
             dt.Columns.Add("DeliveryDate", typeof(string));
-            dt.Columns.Add("Status", typeof(string));
+            dt.Columns.Add("QuotationStatus", typeof(string));
+
+            string currentNic = CurrentSupplierNIC;
+            if (string.IsNullOrEmpty(currentNic))
+            {
+                gvQuotations.DataSource = dt;
+                gvQuotations.DataBind();
+                return;
+            }
 
             try
             {
-                // Adjust route to match your Quotation controller GET endpoint
                 HttpResponseMessage response = await _httpClient.GetAsync(SupplierApiBaseUrl + "api/Quotation/GetQuotationDetails");
                 if (response.IsSuccessStatusCode)
                 {
@@ -154,32 +168,33 @@ namespace AgriConnect.WebForms
 
                     foreach (var q in rows)
                     {
-                        if (!string.IsNullOrEmpty(CurrentSupplierNIC) &&
-                            !string.IsNullOrEmpty(q.SupplierNIC) &&
-                            !string.Equals(q.SupplierNIC.Trim(), CurrentSupplierNIC, StringComparison.OrdinalIgnoreCase))
+                        // Only show quotations submitted by the currently logged-in supplier
+                        if (string.IsNullOrWhiteSpace(q.SupplierNIC) ||
+                            !string.Equals(q.SupplierNIC.Trim(), currentNic, StringComparison.OrdinalIgnoreCase))
                         {
                             continue;
                         }
 
-                        string supplierLabel = !string.IsNullOrWhiteSpace(q.SupplierName)
-                            ? q.SupplierName
-                            : (!string.IsNullOrWhiteSpace(q.SupplierNIC) ? q.SupplierNIC : CurrentSupplierNIC);
-
-                        string priceText = !string.IsNullOrWhiteSpace(q.QuotedPrice)
-                            ? q.QuotedPrice
-                            : (q.Price > 0 ? "LKR " + q.Price.ToString("N2") : "LKR 0.00");
+                        string priceText = q.Price > 0
+                            ? "LKR " + q.Price.ToString("N2")
+                            : (!string.IsNullOrWhiteSpace(q.QuotedPrice) ? q.QuotedPrice : "LKR 0.00");
 
                         string delivDate = DateTime.TryParse(q.DeliveryDate, out DateTime parsed)
                             ? parsed.ToString("yyyy-MM-dd")
                             : (q.DeliveryDate ?? "");
 
+                        string statusVal = !string.IsNullOrWhiteSpace(q.QuotationStatus)
+                            ? q.QuotationStatus
+                            : (!string.IsNullOrWhiteSpace(q.Status) ? q.Status : "Pending");
+
                         dt.Rows.Add(
                             q.QuotationID,
-                            supplierLabel,
+                            q.RequestID,
                             q.ItemName ?? q.Item ?? "",
+                            q.Quantity ?? "",
                             priceText,
                             delivDate,
-                            string.IsNullOrWhiteSpace(q.Status) ? "Submitted" : q.Status
+                            statusVal
                         );
                     }
                 }
@@ -206,39 +221,54 @@ namespace AgriConnect.WebForms
 
         protected void btnSubmitQuote_Click(object sender, EventArgs e)
         {
-            string item = txtQuoteItem.Text.Trim();
+            string requestIdText = txtQuoteRequestId.Text.Trim();
+            string itemName = txtQuoteItem.Text.Trim();
+            string quantityText = txtQuoteQuantity.Text.Trim();
             string priceText = txtQuotePrice.Text.Trim();
             string deliveryDate = txtDeliveryDate.Text.Trim();
 
-            if (string.IsNullOrEmpty(item) || string.IsNullOrEmpty(priceText))
+            if (!int.TryParse(requestIdText, out int requestId) || requestId <= 0)
             {
                 lblQuoteStatus.ForeColor = System.Drawing.Color.Red;
-                lblQuoteStatus.Text = "Please enter item name and price.";
+                lblQuoteStatus.Text = "Please enter a valid numeric Request ID.";
+                return;
+            }
+
+            if (string.IsNullOrEmpty(itemName) || string.IsNullOrEmpty(quantityText) || string.IsNullOrEmpty(priceText))
+            {
+                lblQuoteStatus.ForeColor = System.Drawing.Color.Red;
+                lblQuoteStatus.Text = "Please fill in Request ID, Item Name, Quantity, and Price.";
                 return;
             }
 
             if (!decimal.TryParse(priceText, out decimal parsedPrice) || parsedPrice <= 0)
             {
                 lblQuoteStatus.ForeColor = System.Drawing.Color.Red;
-                lblQuoteStatus.Text = "Please enter a valid positive number for Quoted Price.";
+                lblQuoteStatus.Text = "Please enter a valid positive number for Price.";
                 return;
             }
 
-            RegisterAsyncTask(new PageAsyncTask(() => SubmitQuotationAsync(item, parsedPrice, deliveryDate)));
+            string formattedDate = DateTime.TryParse(deliveryDate, out DateTime parsedDate)
+                ? parsedDate.ToString("yyyy-MM-dd")
+                : DateTime.Today.ToString("yyyy-MM-dd");
+
+            RegisterAsyncTask(new PageAsyncTask(() =>
+                SubmitQuotationAsync(requestId, itemName, quantityText, parsedPrice, formattedDate)));
         }
 
-        private async Task SubmitQuotationAsync(string item, decimal price, string deliveryDate)
+        private async Task SubmitQuotationAsync(int requestId, string itemName, string quantity, decimal price, string deliveryDate)
         {
             try
             {
                 var payload = new
                 {
+                    RequestID = requestId,
                     SupplierNIC = CurrentSupplierNIC,
-                    ItemName = item,
+                    ItemName = itemName,
+                    Quantity = quantity,
                     Price = price,
-                    QuotedPrice = price.ToString("0.##"),
-                    DeliveryDate = string.IsNullOrWhiteSpace(deliveryDate) ? DateTime.Today.ToString("yyyy-MM-dd") : deliveryDate,
-                    Status = "Submitted"
+                    DeliveryDate = deliveryDate,
+                    QuotationStatus = "Pending"
                 };
 
                 string json = _serializer.Serialize(payload);
@@ -248,7 +278,7 @@ namespace AgriConnect.WebForms
                 HttpResponseMessage response = await _httpClient.PostAsync(SupplierApiBaseUrl + "api/Quotation/AddQuotation", content);
                 if (response.IsSuccessStatusCode)
                 {
-                    Session["QuoteStatusMsg"] = "Quotation submitted via API successfully!";
+                    Session["QuoteStatusMsg"] = "Quotation submitted with Pending status!";
                     Session["QuoteStatusSuccess"] = true;
 
                     Response.Redirect(Request.RawUrl, false);
@@ -367,7 +397,7 @@ namespace AgriConnect.WebForms
             public int RequestID { get; set; }
             public string FarmerNIC { get; set; }
             public string ItemName { get; set; }
-            public int Quantity { get; set; }
+            public string Quantity { get; set; }
             public string Location { get; set; }
             public string PreferredDate { get; set; }
             public string Status { get; set; }
@@ -377,13 +407,15 @@ namespace AgriConnect.WebForms
         public class QuotationItem
         {
             public int QuotationID { get; set; }
+            public int RequestID { get; set; }
             public string SupplierNIC { get; set; }
-            public string SupplierName { get; set; }
             public string ItemName { get; set; }
             public string Item { get; set; }
-            public string QuotedPrice { get; set; }
+            public string Quantity { get; set; }
             public decimal Price { get; set; }
+            public string QuotedPrice { get; set; }
             public string DeliveryDate { get; set; }
+            public string QuotationStatus { get; set; }
             public string Status { get; set; }
         }
     }

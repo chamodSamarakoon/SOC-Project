@@ -23,7 +23,6 @@ namespace AgriConnect.Controllers
             {
                 return Unauthorized("Invalid NIC or Password.");
             }
-
             return Ok(officer);
         }
 

@@ -227,7 +227,6 @@ namespace AgriConnect.WebForms
                 string json = JsonConvert.SerializeObject(payload);
                 var content = new StringContent(json, Encoding.UTF8, "application/json");
 
-                // Matches SupplyReqController [HttpPut("UpdateSupplyReq")]
                 HttpResponseMessage response = await client.PutAsync(FarmerApiBaseUrl + "api/SupplyReq/UpdateSupplyReq", content);
                 return response.IsSuccessStatusCode;
             }
@@ -253,8 +252,34 @@ namespace AgriConnect.WebForms
                 string json = JsonConvert.SerializeObject(payload);
                 var content = new StringContent(json, Encoding.UTF8, "application/json");
 
-                // Adjust route to match your Quotation controller update endpoint
                 HttpResponseMessage response = await client.PutAsync(SupplierApiBaseUrl + "api/Quotation/UpdateQuotationStatus", content);
+                return response.IsSuccessStatusCode;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private async Task<bool> SaveVerificationViaApiAsync(string verificationType, string recordId, string decisionStatus)
+        {
+            if (string.IsNullOrWhiteSpace(recordId) || !int.TryParse(recordId, out int parsedId))
+                return false;
+
+            try
+            {
+                var payload = new
+                {
+                    VerificationType = verificationType,
+                    VerificationTypeId = parsedId,
+                    Status = decisionStatus
+                };
+
+                string json = JsonConvert.SerializeObject(payload);
+                var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+                // Adjust route if your Verification controller uses a different action name
+                HttpResponseMessage response = await client.PostAsync(OfficerApiBaseUrl + "api/Verification/AddVerification", content);
                 return response.IsSuccessStatusCode;
             }
             catch
@@ -306,15 +331,17 @@ namespace AgriConnect.WebForms
                                e.CommandName == "DeclineSupplier" ? "Declined" : null;
             if (newStatus == null) return;
 
-            RegisterAsyncTask(new PageAsyncTask(() => HandleSupplyRequestCommandAsync(targetId, newStatus)));
+            string verificationStatus = e.CommandName == "ApproveSupplier" ? "approve" : "decline";
+            RegisterAsyncTask(new PageAsyncTask(() => HandleSupplyRequestCommandAsync(targetId, newStatus, verificationStatus)));
         }
 
-        private async Task HandleSupplyRequestCommandAsync(string targetId, string newStatus)
+        private async Task HandleSupplyRequestCommandAsync(string targetId, string newStatus, string verificationStatus)
         {
             DataTable dt = SupplyRequestsTable;
             if (dt == null) return;
 
             bool apiUpdated = await UpdateSupplyRequestStatusViaApiAsync(targetId, newStatus);
+            bool verificationSaved = await SaveVerificationViaApiAsync("Supply request", targetId, verificationStatus);
 
             foreach (DataRow row in dt.Rows)
             {
@@ -325,10 +352,14 @@ namespace AgriConnect.WebForms
                 }
             }
 
+            string verificationNote = verificationSaved
+                ? "Logged in Verification table."
+                : "Verification log failed.";
+
             ShowStatus(
                 apiUpdated
-                    ? "Supply Request " + targetId + " has been " + newStatus + " via API."
-                    : "Supply Request " + targetId + " marked as " + newStatus + " (API update failed).",
+                    ? $"Supply Request {targetId} has been {newStatus} via API. {verificationNote}"
+                    : $"Supply Request {targetId} marked as {newStatus} (API update failed). {verificationNote}",
                 newStatus == "Declined"
             );
 
@@ -343,15 +374,17 @@ namespace AgriConnect.WebForms
                                e.CommandName == "DeclineQuotation" ? "Declined" : null;
             if (newStatus == null) return;
 
-            RegisterAsyncTask(new PageAsyncTask(() => HandleQuotationCommandAsync(quotationId, newStatus)));
+            string verificationStatus = e.CommandName == "ApproveQuotation" ? "approve" : "decline";
+            RegisterAsyncTask(new PageAsyncTask(() => HandleQuotationCommandAsync(quotationId, newStatus, verificationStatus)));
         }
 
-        private async Task HandleQuotationCommandAsync(string quotationId, string newStatus)
+        private async Task HandleQuotationCommandAsync(string quotationId, string newStatus, string verificationStatus)
         {
             DataTable dt = QuotationsTable;
             if (dt == null) return;
 
             bool apiUpdated = await UpdateQuotationStatusViaApiAsync(quotationId, newStatus);
+            bool verificationSaved = await SaveVerificationViaApiAsync("quotation", quotationId, verificationStatus);
 
             foreach (DataRow row in dt.Rows)
             {
@@ -362,10 +395,14 @@ namespace AgriConnect.WebForms
                 }
             }
 
+            string verificationNote = verificationSaved
+                ? "Logged in Verification table."
+                : "Verification log failed.";
+
             ShowStatus(
                 apiUpdated
-                    ? "Quotation " + quotationId + " has been " + newStatus + " via API."
-                    : "Quotation " + quotationId + " marked as " + newStatus + " (API update failed).",
+                    ? $"Quotation {quotationId} has been {newStatus} via API. {verificationNote}"
+                    : $"Quotation {quotationId} marked as {newStatus} (API update failed). {verificationNote}",
                 newStatus == "Declined"
             );
 

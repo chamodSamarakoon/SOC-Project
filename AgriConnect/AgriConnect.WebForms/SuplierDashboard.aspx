@@ -133,12 +133,18 @@
 
             <h3>Available Farmer Supply Requests</h3>
             <asp:GridView ID="gvAllRequests" runat="server" AutoGenerateColumns="true"
-                CssClass="form-control" EmptyDataText="No farmer supply requests available yet.">
+                CssClass="form-control" EmptyDataText="No approved farmer supply requests available yet.">
             </asp:GridView>
 
             <hr style="margin: 25px 0;" />
 
             <h3>Send a Quotation</h3>
+            <div class="form-group">
+                <label>Request ID</label>
+                <asp:TextBox ID="txtQuoteRequestId" runat="server" CssClass="form-control"
+                    placeholder="Enter approved Request ID (e.g., 1)"></asp:TextBox>
+            </div>
+
             <div class="form-group">
                 <label>Item Name</label>
                 <asp:TextBox ID="txtQuoteItem" runat="server" CssClass="form-control"
@@ -146,13 +152,19 @@
             </div>
 
             <div class="form-group">
-                <label>Quoted Price (LKR)</label>
-                <asp:TextBox ID="txtQuotePrice" runat="server" CssClass="form-control"
-                    placeholder="e.g., 15000"></asp:TextBox>
+                <label>Quantity</label>
+                <asp:TextBox ID="txtQuoteQuantity" runat="server" CssClass="form-control"
+                    placeholder="e.g., 5000"></asp:TextBox>
             </div>
 
             <div class="form-group">
-                <label>Estimated Delivery Date</label>
+                <label>Price (LKR)</label>
+                <asp:TextBox ID="txtQuotePrice" runat="server" CssClass="form-control"
+                    placeholder="e.g., 15000.00"></asp:TextBox>
+            </div>
+
+            <div class="form-group">
+                <label>Delivery Date</label>
                 <asp:TextBox ID="txtDeliveryDate" runat="server" TextMode="Date" CssClass="form-control"></asp:TextBox>
             </div>
 
