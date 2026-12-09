@@ -34,13 +34,16 @@ namespace AgriConnect.WebForms
         private class QuotationApiItem
         {
             public int QuotationID { get; set; }
+            public int RequestID { get; set; }
             public string SupplierName { get; set; }
             public string SupplierNIC { get; set; }
             public string Item { get; set; }
             public string ItemName { get; set; }
+            public string Quantity { get; set; }
             public string QuotedPrice { get; set; }
             public decimal Price { get; set; }
             public string DeliveryDate { get; set; }
+            public string QuotationStatus { get; set; }
             public string Status { get; set; }
         }
 
@@ -162,7 +165,7 @@ namespace AgriConnect.WebForms
 
             string[] apiUrls = new string[]
             {
-                SupplierApiBaseUrl + "api/Supplier/GetAllQuotations",
+                SupplierApiBaseUrl + "api/Quotation/GetQuotationDetails",
                 SupplierApiBaseUrl + "api/Quotation/GetAllQuotations",
                 OfficerApiBaseUrl + "api/Officer/GetAllQuotations"
             };
@@ -246,13 +249,14 @@ namespace AgriConnect.WebForms
                 var payload = new
                 {
                     QuotationID = parsedId,
+                    QuotationStatus = newStatus,
                     Status = newStatus
                 };
 
                 string json = JsonConvert.SerializeObject(payload);
                 var content = new StringContent(json, Encoding.UTF8, "application/json");
 
-                HttpResponseMessage response = await client.PutAsync(SupplierApiBaseUrl + "api/Quotation/UpdateQuotationStatus", content);
+                HttpResponseMessage response = await client.PutAsync(SupplierApiBaseUrl + "api/Quotation/UpdateQuotation", content);
                 return response.IsSuccessStatusCode;
             }
             catch

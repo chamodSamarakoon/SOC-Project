@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
 using System.Diagnostics;
@@ -39,6 +40,18 @@ namespace AgriConnect.WebForms
             {
                 string url = ConfigurationManager.AppSettings["FarmerApiBaseUrl"];
                 return string.IsNullOrWhiteSpace(url) ? "https://localhost:7184/" : url.TrimEnd('/') + "/";
+            }
+        }
+
+        private Dictionary<int, string> RequestLocations
+        {
+            get
+            {
+                return ViewState["RequestLocations"] as Dictionary<int, string> ?? new Dictionary<int, string>();
+            }
+            set
+            {
+                ViewState["RequestLocations"] = value;
             }
         }
 
@@ -83,6 +96,8 @@ namespace AgriConnect.WebForms
 
         private async Task BindRequestsGridAsync()
         {
+            var locationMap = new Dictionary<int, string>();
+
             DataTable dt = new DataTable();
             dt.Columns.Add("RequestID", typeof(int));
             dt.Columns.Add("FarmerNIC", typeof(string));
@@ -111,6 +126,9 @@ namespace AgriConnect.WebForms
                             continue;
                         }
 
+                        string loc = r.Location ?? "";
+                        locationMap[r.RequestID] = loc;
+
                         string prefDate = DateTime.TryParse(r.PreferredDate, out DateTime parsed)
                             ? parsed.ToString("yyyy-MM-dd")
                             : (r.PreferredDate ?? "");
@@ -120,7 +138,7 @@ namespace AgriConnect.WebForms
                             r.FarmerNIC ?? "",
                             r.ItemName ?? "",
                             r.Quantity ?? "",
-                            r.Location ?? "",
+                            loc,
                             prefDate
                         );
                     }
@@ -135,6 +153,7 @@ namespace AgriConnect.WebForms
                 }
             }
 
+            RequestLocations = locationMap;
             gvAllRequests.DataSource = dt;
             gvAllRequests.DataBind();
         }
@@ -145,8 +164,9 @@ namespace AgriConnect.WebForms
             dt.Columns.Add("QuotationID", typeof(int));
             dt.Columns.Add("RequestID", typeof(int));
             dt.Columns.Add("ItemName", typeof(string));
-            dt.Columns.Add("Quantity", typeof(string));
+            dt.Columns.Add("Quantity", typeof(int));
             dt.Columns.Add("Price", typeof(string));
+            dt.Columns.Add("Location", typeof(string));
             dt.Columns.Add("DeliveryDate", typeof(string));
             dt.Columns.Add("QuotationStatus", typeof(string));
 
@@ -187,12 +207,17 @@ namespace AgriConnect.WebForms
                             ? q.QuotationStatus
                             : (!string.IsNullOrWhiteSpace(q.Status) ? q.Status : "Pending");
 
+                        string loc = !string.IsNullOrWhiteSpace(q.Location)
+                            ? q.Location
+                            : (RequestLocations.TryGetValue(q.RequestID, out string reqLoc) ? reqLoc : "");
+
                         dt.Rows.Add(
                             q.QuotationID,
                             q.RequestID,
                             q.ItemName ?? q.Item ?? "",
-                            q.Quantity ?? "",
+                            q.Quantity ?? 0,
                             priceText,
+                            loc,
                             delivDate,
                             statusVal
                         );
@@ -219,6 +244,13 @@ namespace AgriConnect.WebForms
             Context.ApplicationInstance.CompleteRequest();
         }
 
+        protected void SupplierOrder_Click(object sender, EventArgs e)
+        {
+            Session["SavedRole"] = "Supplier";
+            Response.Redirect("SupplierOrders.aspx", false);
+            Context.ApplicationInstance.CompleteRequest();
+        }
+
         protected void btnSubmitQuote_Click(object sender, EventArgs e)
         {
             string requestIdText = txtQuoteRequestId.Text.Trim();
@@ -241,6 +273,13 @@ namespace AgriConnect.WebForms
                 return;
             }
 
+            if (!int.TryParse(quantityText, out int parsedQuantity) || parsedQuantity <= 0)
+            {
+                lblQuoteStatus.ForeColor = System.Drawing.Color.Red;
+                lblQuoteStatus.Text = "Please enter a valid positive whole number for Quantity.";
+                return;
+            }
+
             if (!decimal.TryParse(priceText, out decimal parsedPrice) || parsedPrice <= 0)
             {
                 lblQuoteStatus.ForeColor = System.Drawing.Color.Red;
@@ -252,11 +291,15 @@ namespace AgriConnect.WebForms
                 ? parsedDate.ToString("yyyy-MM-dd")
                 : DateTime.Today.ToString("yyyy-MM-dd");
 
+            string location = RequestLocations.TryGetValue(requestId, out string reqLoc) && !string.IsNullOrWhiteSpace(reqLoc)
+                ? reqLoc
+                : "Kurunegala";
+
             RegisterAsyncTask(new PageAsyncTask(() =>
-                SubmitQuotationAsync(requestId, itemName, quantityText, parsedPrice, formattedDate)));
+                SubmitQuotationAsync(requestId, itemName, parsedQuantity, parsedPrice, location, formattedDate)));
         }
 
-        private async Task SubmitQuotationAsync(int requestId, string itemName, string quantity, decimal price, string deliveryDate)
+        private async Task SubmitQuotationAsync(int requestId, string itemName, int quantity, decimal price, string location, string deliveryDate)
         {
             try
             {
@@ -267,6 +310,7 @@ namespace AgriConnect.WebForms
                     ItemName = itemName,
                     Quantity = quantity,
                     Price = price,
+                    Location = location,
                     DeliveryDate = deliveryDate,
                     QuotationStatus = "Pending"
                 };
@@ -274,7 +318,6 @@ namespace AgriConnect.WebForms
                 string json = _serializer.Serialize(payload);
                 var content = new StringContent(json, Encoding.UTF8, "application/json");
 
-                // Adjust route to match your Quotation controller POST endpoint
                 HttpResponseMessage response = await _httpClient.PostAsync(SupplierApiBaseUrl + "api/Quotation/AddQuotation", content);
                 if (response.IsSuccessStatusCode)
                 {
@@ -411,12 +454,15 @@ namespace AgriConnect.WebForms
             public string SupplierNIC { get; set; }
             public string ItemName { get; set; }
             public string Item { get; set; }
-            public string Quantity { get; set; }
+            public int? Quantity { get; set; }
             public decimal Price { get; set; }
+            public string Location { get; set; }
             public string QuotedPrice { get; set; }
             public string DeliveryDate { get; set; }
             public string QuotationStatus { get; set; }
             public string Status { get; set; }
         }
+
+
     }
 }

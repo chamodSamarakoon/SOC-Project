@@ -27,9 +27,15 @@ namespace AgriConnect.Controllers
             return Ok(result);
         }
         [HttpPut("UpdateOrder")]
-        public IActionResult UpdateOrder([FromBody] OrderUpdateDto orders)
+        public IActionResult UpdateOrder([FromBody] OrderUpdateDto order)
         {
-            var result = _orderRepository.UpdateOrder(orders);
+            if (order == null || order.OrderID <= 0)
+                return BadRequest("Invalid order data.");
+
+            var result = _orderRepository.UpdateOrder(order);
+            if (result == "Order not found.")
+                return NotFound(result);
+
             return Ok(result);
         }
     }

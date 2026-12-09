@@ -1,5 +1,6 @@
 ﻿using AgriConnect.Dto;
 using AgriConnect.Data.Models;
+using SupplierAPI.Dto;
 
 namespace SupplierAPI.Repositories.Interface
 {

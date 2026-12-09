@@ -45,7 +45,11 @@ namespace AgriConnect.WebForms
             public int OrderID { get; set; }
             public string ItemName { get; set; }
             public int Quantity { get; set; }
-            public string Status { get; set; }
+            public Decimal Price { get; set; }
+            public DateTime OrderDateTime { get; set; }
+            public DateTime DeliveryDate { get; set; }
+            public string OrderStatus { get; set; }
+            public int QuotationID { get; set; }
         }
 
         private class BuyerData
@@ -59,10 +63,11 @@ namespace AgriConnect.WebForms
         private class QuotationData
         {
             public int QuotationID { get; set; }
-            public string SupplierName { get; set; }
+            public int RequestID { get; set; }
+            public string SupplierNIC { get; set; }
             public string ItemName { get; set; }
-            public decimal Amount { get; set; }
-            public string Status { get; set; }
+            public decimal Price { get; set; }
+            public string QuotationStatus { get; set; }
         }
 
         private class SupplyRequestData
@@ -182,11 +187,6 @@ namespace AgriConnect.WebForms
                     gvSectionData.DataSource = await GetFarmersAsync();
                     break;
 
-                case "Buyers":
-                    lblSectionTitle.Text = "🛒 Registered Buyers";
-                    gvSectionData.DataSource = await GetBuyersAsync();
-                    break;
-
                 case "Suppliers":
                     lblSectionTitle.Text = "🚜 Registered Suppliers";
                     gvSectionData.DataSource = await GetSuppliersAsync();
@@ -292,9 +292,13 @@ namespace AgriConnect.WebForms
         {
             DataTable dt = new DataTable();
             dt.Columns.Add("Order ID");
-            dt.Columns.Add("Item");
+            dt.Columns.Add("Item Name");
             dt.Columns.Add("Quantity");
-            dt.Columns.Add("Status");
+            dt.Columns.Add("Price");
+            dt.Columns.Add("Order Date & Time");
+            dt.Columns.Add("Deliver Date");
+            dt.Columns.Add("Order Status");
+            dt.Columns.Add("Quotation ID");
 
             try
             {
@@ -309,7 +313,7 @@ namespace AgriConnect.WebForms
                     {
                         foreach (var o in orders)
                         {
-                            dt.Rows.Add(o.OrderID, o.ItemName, o.Quantity, o.Status);
+                            dt.Rows.Add(o.OrderID, o.ItemName, o.Quantity, o.Price, o.OrderDateTime, o.DeliveryDate, o.OrderStatus, o.QuotationID);
                         }
                         return dt;
                     }
@@ -322,45 +326,12 @@ namespace AgriConnect.WebForms
             return GetDatabaseTable("Farmer_DB", "SELECT * FROM Orders", "Order ID", "Item", "Status");
         }
 
-        private async Task<DataTable> GetBuyersAsync()
-        {
-            DataTable dt = new DataTable();
-            dt.Columns.Add("ID");
-            dt.Columns.Add("Buyer Name");
-            dt.Columns.Add("Contact");
-            dt.Columns.Add("Email");
-
-            try
-            {
-                string adminApiBase = GetBaseUrl("AdminApiBaseUrl", "https://localhost:7184/");
-                // Update route to match your Buyer controller endpoint
-                HttpResponseMessage response = await client.GetAsync(adminApiBase + "api/Buyer/GetBuyerDetails");
-                if (response.IsSuccessStatusCode)
-                {
-                    string json = await response.Content.ReadAsStringAsync();
-                    var buyers = JsonConvert.DeserializeObject<List<BuyerData>>(json);
-                    if (buyers != null)
-                    {
-                        foreach (var b in buyers)
-                        {
-                            dt.Rows.Add(b.BuyerID, b.BuyerName, b.ContactNo, b.Email);
-                        }
-                        return dt;
-                    }
-                }
-            }
-            catch
-            {
-            }
-
-            return GetDatabaseTable("Admin_DB", "SELECT * FROM Buyers", "ID", "Buyer Name", "Contact");
-        }
-
         private async Task<DataTable> GetQuotationsAsync()
         {
             DataTable dt = new DataTable();
             dt.Columns.Add("Quotation ID");
-            dt.Columns.Add("Supplier");
+            dt.Columns.Add("Request ID");
+            dt.Columns.Add("SupplierNIC");
             dt.Columns.Add("Item");
             dt.Columns.Add("Amount (LKR)");
             dt.Columns.Add("Status");
@@ -378,7 +349,7 @@ namespace AgriConnect.WebForms
                     {
                         foreach (var q in quotations)
                         {
-                            dt.Rows.Add(q.QuotationID, q.SupplierName, q.ItemName, q.Amount, q.Status);
+                            dt.Rows.Add(q.QuotationID,q.RequestID, q.SupplierNIC, q.ItemName, q.Price, q.QuotationStatus);
                         }
                         return dt;
                     }

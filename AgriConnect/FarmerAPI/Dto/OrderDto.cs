@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+﻿using System;
 
 namespace AgriConnect.Dto
 {
@@ -6,9 +6,10 @@ namespace AgriConnect.Dto
     {
         public string? ItemName { get; set; }
         public int? Quantity { get; set; }
-        public Decimal? Price { get; set; }
+        public decimal? Price { get; set; }
+        public string? Location { get; set; }
         public DateTime? DeliveryDate { get; set; }
         public string? OrderStatus { get; set; }
-        public DateTime? OrderDateTime { get; set; }
+        public int QuotationID { get; set; }
     }
 }

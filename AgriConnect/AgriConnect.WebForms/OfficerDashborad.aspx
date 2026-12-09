@@ -5,6 +5,10 @@
 <head runat="server">
     <title>AgriConnect Officer Dashboard</title>
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             background-color: #f4f1e8;
             font-family: Arial, sans-serif;
@@ -14,6 +18,7 @@
         }
 
         .dashboard-container {
+            width: 100%;
             max-width: 1020px;
             margin: 0 auto;
             background-color: #ffffff;
@@ -21,12 +26,15 @@
             border-radius: 14px;
             border: 1px solid #e0e0d5;
             box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            overflow: hidden;
         }
 
         .topbar {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
             border-bottom: 1px solid #e6ebe6;
             padding-bottom: 18px;
             margin-bottom: 24px;
@@ -88,7 +96,9 @@
         }
 
         .section-box {
+            width: 100%;
             margin-bottom: 32px;
+            min-width: 0;
         }
 
         .section-box h2 {
@@ -103,6 +113,13 @@
             margin: 0 0 14px 0;
         }
 
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid #e4eee7;
+            border-radius: 8px;
+        }
+
         .grid-table {
             width: 100%;
             border-collapse: collapse;
@@ -115,12 +132,18 @@
             padding: 12px 14px;
             text-align: left;
             font-size: 14px;
+            white-space: nowrap;
         }
 
         .grid-table td {
             padding: 12px 14px;
             border-bottom: 1px solid #e4eee7;
             font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .grid-table tr:last-child td {
+            border-bottom: none;
         }
 
         .grid-table tr:hover td {
@@ -161,6 +184,7 @@
         .grid-table td:last-child,
         .grid-table th:last-child {
             white-space: nowrap;
+            overflow-wrap: normal;
         }
 
         .grid-table td:last-child .btn-approve,
@@ -198,30 +222,32 @@
                 <h2>Supply Requests Management</h2>
                 <p class="section-desc">Review submitted farmer supply requests and approve or decline them.</p>
 
-                <asp:GridView ID="gvSuppliers" runat="server" CssClass="grid-table"
-                    AutoGenerateColumns="false" DataKeyNames="RequestID"
-                    EmptyDataText="No supply requests found."
-                    OnRowCommand="gvSuppliers_RowCommand">
-                    <Columns>
-                        <asp:BoundField DataField="RequestID" HeaderText="Request ID" />
-                        <asp:BoundField DataField="NIC" HeaderText="Farmer NIC" />
-                        <asp:BoundField DataField="ItemName" HeaderText="Item / Supply" />
-                        <asp:BoundField DataField="Quantity" HeaderText="Quantity (g)" />
-                        <asp:BoundField DataField="Location" HeaderText="Location" />
-                        <asp:BoundField DataField="RequestDate" HeaderText="Request Date" />
-                        <asp:BoundField DataField="Status" HeaderText="Status" />
-                        <asp:TemplateField HeaderText="Action">
-                            <ItemTemplate>
-                                <asp:Button ID="btnApproveSupplier" runat="server" Text="Approve"
-                                    CssClass="btn-approve" CommandName="ApproveSupplier"
-                                    CommandArgument='<%# Eval("RequestID") %>' CausesValidation="false" />
-                                <asp:Button ID="btnDeclineSupplier" runat="server" Text="Decline"
-                                    CssClass="btn-decline" CommandName="DeclineSupplier"
-                                    CommandArgument='<%# Eval("RequestID") %>' CausesValidation="false" />
-                            </ItemTemplate>
-                        </asp:TemplateField>
-                    </Columns>
-                </asp:GridView>
+                <div class="table-responsive">
+                    <asp:GridView ID="gvSuppliers" runat="server" CssClass="grid-table"
+                        AutoGenerateColumns="false" DataKeyNames="RequestID"
+                        EmptyDataText="No supply requests found."
+                        OnRowCommand="gvSuppliers_RowCommand">
+                        <Columns>
+                            <asp:BoundField DataField="RequestID" HeaderText="Request ID" />
+                            <asp:BoundField DataField="NIC" HeaderText="Farmer NIC" />
+                            <asp:BoundField DataField="ItemName" HeaderText="Item / Supply" />
+                            <asp:BoundField DataField="Quantity" HeaderText="Quantity (g)" />
+                            <asp:BoundField DataField="Location" HeaderText="Location" />
+                            <asp:BoundField DataField="RequestDate" HeaderText="Request Date" />
+                            <asp:BoundField DataField="Status" HeaderText="Status" />
+                            <asp:TemplateField HeaderText="Action">
+                                <ItemTemplate>
+                                    <asp:Button ID="btnApproveSupplier" runat="server" Text="Approve"
+                                        CssClass="btn-approve" CommandName="ApproveSupplier"
+                                        CommandArgument='<%# Eval("RequestID") %>' CausesValidation="false" />
+                                    <asp:Button ID="btnDeclineSupplier" runat="server" Text="Decline"
+                                        CssClass="btn-decline" CommandName="DeclineSupplier"
+                                        CommandArgument='<%# Eval("RequestID") %>' CausesValidation="false" />
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                        </Columns>
+                    </asp:GridView>
+                </div>
             </div>
 
             <!-- 2. QUOTATION MANAGEMENT -->
@@ -229,29 +255,31 @@
                 <h2>Quotation Management</h2>
                 <p class="section-desc">Review submitted supplier quotations and approve or decline them.</p>
 
-                <asp:GridView ID="gvQuotations" runat="server" CssClass="grid-table"
-                    AutoGenerateColumns="false" DataKeyNames="QuotationID"
-                    EmptyDataText="No supplier quotations found."
-                    OnRowCommand="gvQuotations_RowCommand">
-                    <Columns>
-                        <asp:BoundField DataField="QuotationID" HeaderText="Quotation ID" />
-                        <asp:BoundField DataField="SupplierName" HeaderText="Supplier" />
-                        <asp:BoundField DataField="Item" HeaderText="Item" />
-                        <asp:BoundField DataField="QuotedPrice" HeaderText="Quoted Price (LKR)" />
-                        <asp:BoundField DataField="DeliveryDate" HeaderText="Delivery Date" />
-                        <asp:BoundField DataField="Status" HeaderText="Status" />
-                        <asp:TemplateField HeaderText="Action">
-                            <ItemTemplate>
-                                <asp:Button ID="btnApproveQuotation" runat="server" Text="Approve"
-                                    CssClass="btn-approve" CommandName="ApproveQuotation"
-                                    CommandArgument='<%# Eval("QuotationID") %>' CausesValidation="false" />
-                                <asp:Button ID="btnDeclineQuotation" runat="server" Text="Decline"
-                                    CssClass="btn-decline" CommandName="DeclineQuotation"
-                                    CommandArgument='<%# Eval("QuotationID") %>' CausesValidation="false" />
-                            </ItemTemplate>
-                        </asp:TemplateField>
-                    </Columns>
-                </asp:GridView>
+                <div class="table-responsive">
+                    <asp:GridView ID="gvQuotations" runat="server" CssClass="grid-table"
+                        AutoGenerateColumns="false" DataKeyNames="QuotationID"
+                        EmptyDataText="No supplier quotations found."
+                        OnRowCommand="gvQuotations_RowCommand">
+                        <Columns>
+                            <asp:BoundField DataField="QuotationID" HeaderText="Quotation ID" />
+                            <asp:BoundField DataField="SupplierName" HeaderText="Supplier" />
+                            <asp:BoundField DataField="Item" HeaderText="Item" />
+                            <asp:BoundField DataField="QuotedPrice" HeaderText="Quoted Price (LKR)" />
+                            <asp:BoundField DataField="DeliveryDate" HeaderText="Delivery Date" />
+                            <asp:BoundField DataField="Status" HeaderText="Status" />
+                            <asp:TemplateField HeaderText="Action">
+                                <ItemTemplate>
+                                    <asp:Button ID="btnApproveQuotation" runat="server" Text="Approve"
+                                        CssClass="btn-approve" CommandName="ApproveQuotation"
+                                        CommandArgument='<%# Eval("QuotationID") %>' CausesValidation="false" />
+                                    <asp:Button ID="btnDeclineQuotation" runat="server" Text="Decline"
+                                        CssClass="btn-decline" CommandName="DeclineQuotation"
+                                        CommandArgument='<%# Eval("QuotationID") %>' CausesValidation="false" />
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                        </Columns>
+                    </asp:GridView>
+                </div>
             </div>
 
         </div>

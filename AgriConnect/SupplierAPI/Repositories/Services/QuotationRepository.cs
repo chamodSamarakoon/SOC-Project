@@ -1,7 +1,9 @@
-﻿using AgriConnect.Data.Models;
+﻿using System.Collections.Generic;
+using System.Linq;
 using AgriConnect.Data;
+using AgriConnect.Data.Models;
 using AgriConnect.Dto;
-using Microsoft.AspNetCore.Identity;
+using SupplierAPI.Dto;
 using SupplierAPI.Repositories.Interface;
 
 namespace SupplierAPI.Repositories.Services
@@ -25,13 +27,15 @@ namespace SupplierAPI.Repositories.Services
             var newQuotation = new Quotation
             {
                 RequestID = quotation.RequestID,
-                SupplierNIC = quotation.SupplierNIC,
-                ItemName = quotation.ItemName,
-                Quantity = quotation.Quantity,
+                SupplierNIC = quotation.SupplierNIC ?? string.Empty,
+                ItemName = quotation.ItemName ?? string.Empty,
+                Quantity = quotation.Quantity ?? 0,
                 Price = quotation.Price,
+                Location = quotation.Location ?? string.Empty,
                 DeliveryDate = quotation.DeliveryDate,
-                QuotationStatus = quotation.QuotationStatus
+                QuotationStatus = string.IsNullOrWhiteSpace(quotation.QuotationStatus) ? "Pending" : quotation.QuotationStatus
             };
+
             _context.Quotation.Add(newQuotation);
             _context.SaveChanges();
             return "Quotation added successfully";
@@ -39,14 +43,13 @@ namespace SupplierAPI.Repositories.Services
 
         public string UpdateQuotation(QuotationUpdateDto quotation)
         {
-            var Quotation = _context.Quotation.FirstOrDefault(q => q.QuotationID == quotation.QuotationID);
-            if (Quotation == null)
+            var existingQuotation = _context.Quotation.FirstOrDefault(q => q.QuotationID == quotation.QuotationID);
+            if (existingQuotation == null)
             {
                 return "Quotation not found";
-
             }
 
-            Quotation.QuotationStatus = quotation.QuotationStatus;
+            existingQuotation.QuotationStatus = quotation.QuotationStatus;
 
             _context.SaveChanges();
             return "Quotation updated successfully";

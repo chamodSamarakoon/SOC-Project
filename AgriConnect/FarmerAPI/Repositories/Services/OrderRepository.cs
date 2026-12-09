@@ -27,25 +27,37 @@ namespace FarmerAPI.Repositories.Services
                 ItemName = order.ItemName,
                 Quantity = order.Quantity,
                 Price = order.Price,
+                Location = order.Location,
                 DeliveryDate = order.DeliveryDate,
                 OrderStatus = order.OrderStatus,
-                OrderDateTime = order.OrderDateTime
+                QuotationID = order.QuotationID
             };
             _context.Orders.Add(Order);
             _context.SaveChanges();
             return "Order added successfully.";
         }
 
+        // In OrderRepository.cs (FarmerAPI.Repositories.Services)
         public string UpdateOrder(OrderUpdateDto order)
         {
-            var existingOrder = _context.Orders.Find(order.OrderID);
-            if (existingOrder != null)
+            var existingOrder = _context.Orders.FirstOrDefault(o => o.OrderID == order.OrderID);
+            if (existingOrder == null)
+            {
+                return "Order not found.";
+            }
+
+            if (order.DeliveryDate.HasValue && order.DeliveryDate.Value != default)
+            {
+                existingOrder.DeliveryDate = order.DeliveryDate.Value;
+            }
+
+            if (!string.IsNullOrWhiteSpace(order.OrderStatus))
             {
                 existingOrder.OrderStatus = order.OrderStatus;
-                _context.SaveChanges();
-                return "Order updated successfully.";
             }
-            return "Order not found.";
+
+            _context.SaveChanges();
+            return "Order updated successfully.";
         }
     }
 }

@@ -14,8 +14,8 @@
         }
 
         .register-container {
-            width: 450px;
-            max-width: 800px;
+            width: 100%;
+            max-width: 860px;
             margin: 30px auto;
             padding: 30px;
             background-color: white;
@@ -38,6 +38,11 @@
             text-align: center;
             font-size: 20px;
             margin-top: 5px;
+        }
+
+        h3 {
+            color: #174d32;
+            margin-bottom: 12px;
         }
 
         .form-group {
@@ -88,8 +93,8 @@
             color: white;
             border: none;
             border-radius: 6px;
-            padding: 8px 18px;
-            font-size: 14px;
+            padding: 8px 14px;
+            font-size: 13px;
             font-weight: bold;
             cursor: pointer;
             margin-right: 8px;
@@ -99,10 +104,53 @@
             background-color: #66856d;
         }
 
+        .profile-btn:disabled {
+            background-color: #8fa398;
+            cursor: not-allowed;
+        }
+
         .status-msg {
             display: block;
             margin: 10px 0;
             font-weight: bold;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid #e0e0d5;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        .grid-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            background-color: #ffffff;
+        }
+
+        .grid-table th {
+            background-color: #174d32;
+            color: #ffffff;
+            text-align: left;
+            padding: 10px 12px;
+            white-space: nowrap;
+        }
+
+        .grid-table td {
+            padding: 9px 12px;
+            border-bottom: 1px solid #e6e6de;
+            color: #222222;
+            word-break: break-word;
+        }
+
+        .grid-table tr:nth-child(even) td {
+            background-color: #f9f8f4;
+        }
+
+        .grid-table tr:last-child td {
+            border-bottom: none;
         }
     </style>
 </head>
@@ -120,9 +168,13 @@
                 <asp:Button ID="btnProfile" runat="server" Text="Profile" CssClass="profile-btn"
                     CausesValidation="false" OnClick="btnProfile_Click" />
 
+                <asp:Button ID="btnOrder" runat="server" Text="My Orders" CssClass="profile-btn"
+                    CausesValidation="false" OnClick="btnOrder_Click" />
+
                 <asp:Button ID="Button1" runat="server" Text="Logout" CssClass="profile-btn"
                     style="background-color: #c0392b;"
                     CausesValidation="false" OnClick="btnLogout_Click" />
+
             </div>
 
             <hr />
@@ -161,9 +213,47 @@
             <hr style="margin: 25px 0;" />
 
             <h3>My Supply Requests</h3>
-            <asp:GridView ID="gvSupplyRequests" runat="server" AutoGenerateColumns="true"
-                CssClass="form-control" EmptyDataText="No supply requests submitted yet." OnSelectedIndexChanged="gvSupplyRequests_SelectedIndexChanged">
-            </asp:GridView>
+            <div class="table-responsive">
+                <asp:GridView ID="gvSupplyRequests" runat="server" AutoGenerateColumns="true"
+                    CssClass="grid-table" EmptyDataText="No supply requests submitted yet."
+                    OnSelectedIndexChanged="gvSupplyRequests_SelectedIndexChanged">
+                </asp:GridView>
+            </div>
+
+            <hr style="margin: 25px 0;" />
+
+            <h3>Quotations for My Supply Requests</h3>
+            <div class="table-responsive">
+                <asp:GridView ID="gvFarmerQuotations" runat="server" AutoGenerateColumns="false"
+                    CssClass="grid-table"
+                    DataKeyNames="QuotationID,RequestID,SupplierNIC,Item,Quantity,Price,Location,Delivery Date,Status"
+                    OnRowDataBound="gvFarmerQuotations_RowDataBound"
+                    OnRowCommand="gvFarmerQuotations_RowCommand"
+                    EmptyDataText="No quotations received for your supply requests yet.">
+                    <Columns>
+                        <asp:BoundField DataField="QuotationID" HeaderText="Quotation ID" />
+                        <asp:BoundField DataField="RequestID" HeaderText="Request ID" />
+                        <asp:BoundField DataField="SupplierNIC" HeaderText="Supplier NIC" />
+                        <asp:BoundField DataField="Item" HeaderText="Item" />
+                        <asp:BoundField DataField="Quantity" HeaderText="Quantity" />
+                        <asp:BoundField DataField="Price" HeaderText="Price" />
+                        <asp:BoundField DataField="Location" HeaderText="Location" />
+                        <asp:BoundField DataField="Delivery Date" HeaderText="Delivery Date" />
+                        <asp:BoundField DataField="Status" HeaderText="Status" />
+                        <asp:TemplateField HeaderText="Action">
+                            <ItemTemplate>
+                                <asp:Button ID="btnConfirmOrder" runat="server"
+                                    Text="Confirm Order"
+                                    CommandName="ConfirmOrder"
+                                    CommandArgument='<%# Container.DataItemIndex %>'
+                                    OnClientClick="this.disabled = true; this.value = 'Confirming...';"
+                                    UseSubmitBehavior="false"
+                                    CssClass="profile-btn" />
+                            </ItemTemplate>
+                        </asp:TemplateField>
+                    </Columns>
+                </asp:GridView>
+            </div>
         </div>
     </form>
 </body>
