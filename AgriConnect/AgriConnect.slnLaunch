@@ -21,6 +21,10 @@
       {
         "Path": "OfficerAPI\\OfficerAPI.csproj",
         "Action": "Start"
+      },
+      {
+        "Path": "AgriConnect.Desktop\\AgriConnect.Desktop.csproj",
+        "Action": "Start"
       }
     ]
   }

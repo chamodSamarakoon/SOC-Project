@@ -462,7 +462,6 @@ namespace AgriConnect.WebForms
         {
             lnkDashboard.CssClass = "nav-link";
             lnkFarmers.CssClass = "nav-link";
-            lnkBuyers.CssClass = "nav-link";
             lnkSuppliers.CssClass = "nav-link";
             lnkOfficers.CssClass = "nav-link";
             lnkOrders.CssClass = "nav-link";
@@ -477,9 +476,6 @@ namespace AgriConnect.WebForms
                     break;
                 case "Farmers":
                     lnkFarmers.CssClass = "nav-link active";
-                    break;
-                case "Buyers":
-                    lnkBuyers.CssClass = "nav-link active";
                     break;
                 case "Suppliers":
                     lnkSuppliers.CssClass = "nav-link active";

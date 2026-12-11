@@ -382,9 +382,6 @@
             <asp:LinkButton ID="lnkFarmers" runat="server" CssClass="nav-link" CommandArgument="Farmers" OnClick="Navigate_Click">
                 👨‍🌾 Farmers
             </asp:LinkButton>
-            <asp:LinkButton ID="lnkBuyers" runat="server" CssClass="nav-link" CommandArgument="Buyers" OnClick="Navigate_Click">
-                🛒 Buyers
-            </asp:LinkButton>
             <asp:LinkButton ID="lnkSuppliers" runat="server" CssClass="nav-link" CommandArgument="Suppliers" OnClick="Navigate_Click">
                 🚜 Suppliers
             </asp:LinkButton>
